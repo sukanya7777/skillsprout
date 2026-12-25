@@ -39,3 +39,23 @@ The language selectors cover Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Ka
 Family entries and call dates use browser storage. Live requests send audio and message content to Sarvam. WhatsApp receives the number and draft when opened. The local server has no user authentication. Add access controls and rate limits before exposing a funded key online. Static hosting only runs practice mode.
 
 Run npm test for mocked API and command tests. Live behavior depends on model access, credits and browser support. Run node build.js after UI changes to regenerate practice.html.
+
+## Android beta
+
+[Android releases](https://github.com/sukanya7777/hey-granny/releases) · [Build and demo runs](https://github.com/sukanya7777/hey-granny/actions/workflows/demo.yml)
+
+Download Hey-Granny.apk from the beta release on Android 8 or newer with a current Android System WebView. Open the APK and follow the Android installation prompts. This is a direct install outside Google Play. Compare its SHA-256 to the release notes.
+
+In practice mode choose Ammamma, scroll down, tap Try a sample, then Review message. No credentials, numbers or microphone access are needed for this example. The sample translation is prewritten.
+
+For live features tap Practice · Settings and enter the trusted HTTPS server origin. The app saves this URL locally. It sends notes and recordings to that server, which calls Sarvam. Never put an API key in the app. Use Forget server to switch back. Numbers stay on your device until you open the dialler or WhatsApp. Contact names may appear in your message. Clearing app storage deletes saved entries.
+
+### Hosting a short public demo
+
+[Set up Render](https://render.com/deploy?repo=https://github.com/sukanya7777/hey-granny) using render.yaml. Supply SARVAM_API_KEY privately on Render. Copy the deployed origin into the Android settings. Verify /status reports live true, then check an actual translation and voice request. The status only checks configuration. A sleeping server can take time to wake.
+
+The public demo API is unauthenticated. Each running process allows 100 upstream attempts per hour by default, shared among users and reset on restart. This is not a billing cap. Use a dedicated demo key, monitor credits, and turn the service off afterwards. Add authentication and shared quotas for ongoing deployment.
+
+### Build
+
+On macOS or Linux install Node 22, JDK 17, zip, OpenSSL and Android SDK platform 35 with Build Tools 35.0.0. Set ANDROID_HOME and run bash android/build.sh. It produces Hey-Granny.apk and verifies the signature. The first build creates a personal signing key and password in ~/.hey-granny unless SIGN_DIR points to a different private folder. Back them up securely outside Git. Updates must use the same signing key and a higher version code.
