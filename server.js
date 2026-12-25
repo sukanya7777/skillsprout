@@ -48,7 +48,17 @@ export async function sarvam(path,bytes,send=fetch){
  if(!value) throw Error()
  return {value,lang:data.language_code?.split('-')[0]}
 }
+// A single-instance demo server. Bound paid calls even if clients forge their origin.
+const maxPerHour=Number(process.env.SARVAM_HOURLY_LIMIT||100)
+let used=0, reset=Date.now()+3600000
 export const server=http.createServer(async(req,res)=>{
+ if(req.headers.origin==='https://appassets.androidplatform.net'){
+   res.setHeader('Access-Control-Allow-Origin',req.headers.origin)
+   res.setHeader('Access-Control-Allow-Headers','Content-Type, X-Granny')
+   res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS')
+   res.setHeader('Vary','Origin')
+   if(req.method==='OPTIONS')return res.writeHead(204).end()
+ }
  const path=req.url==='/'?'/index.html':req.url
  if(files.has(path)){
    res.setHeader('Content-Type',({js:'text/javascript',html:'text/html',css:'text/css'})[path.split('.')[1]]+'; charset=utf-8')
@@ -60,6 +70,9 @@ export const server=http.createServer(async(req,res)=>{
  if(!['/v2/dictate','/v2/chat/completions','/v2/systemone','/translate','/speech-to-text','/text-to-speech'].includes(path)) return fail(404)
  if(req.method!=='POST'||req.headers['x-granny']!=='1') return fail(403)
  if(!key) return fail(503)
+ if(Date.now()>=reset){used=0;reset=Date.now()+3600000}
+ if(!Number.isSafeInteger(maxPerHour)||used>=maxPerHour)return fail(429)
+ used++
  try{
    let size=0, chunks=[]
    for await(const b of req){
