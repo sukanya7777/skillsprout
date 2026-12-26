@@ -49,3 +49,4 @@ app.*.map.json
 *.p12
 *.jks
 *.keystore
+node_modules/

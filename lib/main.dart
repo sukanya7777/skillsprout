@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'sign_in.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +11,7 @@ const green = Color(0xff124c39),
     mango = Color(0xffffcc59),
     paper = Color(0xfffaf8ef),
     mint = Color(0xffdff2d9);
-const endpoint = String.fromEnvironment('API');
+
 const channel = MethodChannel('sprout/voice');
 const langs = {
   'en': 'English',
@@ -42,7 +43,7 @@ Future<dynamic> ask(String mode, String text, String lang) async {
   final r = await http
       .post(
         Uri.parse('$endpoint/api/$mode'),
-        headers: {'Content-Type': 'application/json'},
+        headers: authHeaders,
         body: jsonEncode({'text': text, 'lang': lang}),
       )
       .timeout(const Duration(seconds: 92));
@@ -85,7 +86,10 @@ class Sprout extends StatelessWidget {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
-    home: const Home(),
+    home: SignInGate(
+      builder: (id, logout) =>
+          Home(key: ValueKey(id), account: id, logout: logout),
+    ),
   );
 }
 
@@ -155,13 +159,16 @@ class Course {
 }
 
 class Home extends StatefulWidget {
-  const Home({super.key});
+  const Home({super.key, required this.account, required this.logout});
+  final String account;
+  final VoidCallback logout;
   @override
   State<Home> createState() => _HomeState();
 }
 
 class _HomeState extends State<Home> {
   late SharedPreferences prefs;
+  String scoped(String name) => 'skillsprout.${widget.account}.$name';
   late List rows;
   final notes = <String, dynamic>{};
   final courses = <Course>[];
@@ -192,17 +199,17 @@ class _HomeState extends State<Home> {
   Future<void> load() async {
     rows = jsonDecode(await rootBundle.loadString('assets/tiffin.json'));
     prefs = await SharedPreferences.getInstance();
-    lang = prefs.getInt('lang') ?? 0;
-    notes.addAll(jsonDecode(prefs.getString('plan') ?? '{}'));
-    for (final data in jsonDecode(prefs.getString('custom') ?? '[]')) {
+    lang = prefs.getInt(scoped('lang')) ?? 0;
+    notes.addAll(jsonDecode(prefs.getString(scoped('plan')) ?? '{}'));
+    for (final data in jsonDecode(prefs.getString(scoped('custom')) ?? '[]')) {
       courses.add(Course.read(data));
     }
     if (mounted) setState(() => ready = true);
   }
 
   Future<void> save() async {
-    await prefs.setString('plan', jsonEncode(notes));
-    await prefs.setString('custom', jsonEncode(courses));
+    await prefs.setString(scoped('plan'), jsonEncode(notes));
+    await prefs.setString(scoped('custom'), jsonEncode(courses));
     if (mounted) setState(() {});
   }
 
@@ -474,7 +481,7 @@ class _HomeState extends State<Home> {
             title: const Text('Privacy & local data'),
             content: SingleChildScrollView(
               child: Text(
-                'SkillSprout saves courses, language and answers on this device. Copy project puts text on your clipboard. No account or advertising is used. ${endpoint.isEmpty ? 'This edition has no connected AI service.' : 'AI requests send lesson text, goals, questions or drafts to our server and Sarvam. Avoid personal details.'} For privacy questions visit github.com/sukanya7777/skillsprout/issues. Never post private details. Erasing deletes all saved work here permanently.',
+                'SkillSprout saves courses, language and answers on this device. Copy project puts text on your clipboard. Google sign-in is required. Local progress is separate for each Google account. ${endpoint.isEmpty ? 'This edition has no connected AI service.' : 'AI requests send lesson text, goals, questions or drafts to our server and Sarvam. Avoid personal details.'} For privacy questions visit github.com/sukanya7777/skillsprout/issues. Never post private details. Erasing deletes all saved work here permanently.',
               ),
             ),
             actions: [
@@ -494,7 +501,7 @@ class _HomeState extends State<Home> {
           notes.clear();
           goal.clear();
           lang = 0;
-          await prefs.remove('lang');
+          await prefs.remove(scoped('lang'));
           await save();
           if (mounted) setState(() => tab = 0);
         }
@@ -582,6 +589,8 @@ class _HomeState extends State<Home> {
           ),
         ),
         actions: [
+          if (tab == 2)
+            TextButton(onPressed: widget.logout, child: const Text("Sign out")),
           if (tab == 0)
             DropdownButtonHideUnderline(
               child: DropdownButton<int>(
@@ -595,7 +604,7 @@ class _HomeState extends State<Home> {
                 ],
                 onChanged: (v) {
                   setState(() => lang = v!);
-                  prefs.setInt('lang', lang);
+                  prefs.setInt(scoped('lang'), lang);
                 },
               ),
             ),

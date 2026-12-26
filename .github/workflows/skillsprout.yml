@@ -11,6 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm ci --prefix api --ignore-scripts
       - run: node --test api/server.test.mjs infra/template.test.mjs
       - uses: actions/setup-java@v4
         with:

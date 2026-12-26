@@ -1,13 +1,15 @@
 name: skillsprout
 description: Short lessons, local challenges and a portfolio you can show.
 publish_to: none
-version: 0.2.0+2
+version: 0.3.0+3
 environment:
   sdk: ^3.9.0
 dependencies:
   flutter:
     sdk: flutter
   http: ^1.5.0
+  google_sign_in: ^7.2.0
+  google_sign_in_web: ^1.1.0
   shared_preferences: ^2.5.3
 dev_dependencies:
   flutter_test:

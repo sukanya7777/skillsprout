@@ -1,3 +1,4 @@
+import {authenticate} from './auth.mjs'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
@@ -36,7 +37,19 @@ export const server=createServer(async(req,res)=>{
  if(path.startsWith('/api/')){
    res.setHeader('Content-Type','application/json')
    const fail=n=>res.writeHead(n).end('{}')
+   res.setHeader('Cache-Control','no-store')
+   if(req.headers.origin){
+     const origin=process.env.WEB_ORIGIN || 'https://sukanya7777.github.io'
+     if(req.headers.origin!==origin && !(req.headers.origin==='http://127.0.0.1:3210' && req.headers.host==='127.0.0.1:3210'))return fail(403)
+     res.setHeader('Access-Control-Allow-Origin',origin===req.headers.origin?origin:req.headers.origin)
+     res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type')
+     res.setHeader('Access-Control-Allow-Methods','POST')
+     if(req.method==='OPTIONS')return res.writeHead(204).end()
+   }
    if(req.method!=='POST'||req.headers['content-type']?.split(';')[0]!=='application/json')return fail(400)
+   let identity
+   try { identity=await authenticate(req.headers.authorization) } catch {return fail(401)}
+   if(path==='/api/session')return res.end(JSON.stringify(identity))
    if(!process.env.SARVAM_API_KEY)return fail(503)
    if(Date.now()>reset){count=0;reset=Date.now()+3600000}
    if(++count>60)return fail(429)

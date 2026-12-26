@@ -42,4 +42,4 @@ export const stack={
   },
   Outputs:{Origin:{Value:attr('Endpoint','FunctionUrl')}}
 }
-if(process.argv[1]===fileURLToPath(import.meta.url)) console.log(JSON.stringify(stack))
+if(process.argv[1]===fileURLToPath(import.meta.url)) throw Error('Legacy anonymous deployment disabled. Use the Google-protected EC2 service.')

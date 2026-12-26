@@ -15,10 +15,16 @@ jobs:
         with:
           flutter-version: '3.35.7'
           cache: true
+      - name: Require Google and API settings
+        run: test -n "$CLIENT_ID" && [[ "$API" == https://* ]]
+        env:
+          CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          API: ${{ vars.SKILLSPROUT_API }}
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build web --no-web-resources-cdn --base-href /skillsprout/ --dart-define="API=$API"
+      - run: flutter build web --no-web-resources-cdn --base-href /skillsprout/ --dart-define="API=$API" --dart-define="GOOGLE_WEB_CLIENT_ID=$CLIENT_ID"
         env:
+          CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           API: ${{ vars.SKILLSPROUT_API }}
       - uses: actions/upload-pages-artifact@v3
         with:

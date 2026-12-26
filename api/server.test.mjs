@@ -18,3 +18,19 @@ for(const action of ['course','feedback','tutor','listen'])test(action,async()=>
  })
  assert.deepEqual(reply.value,action==='course'?rows:action==='listen'?'audio':'answer')
 })
+import {authenticate} from './auth.mjs'
+test('only verified Google credentials for the configured web client',async()=>{
+ const valid={sub:'user',aud:'web',exp:Math.floor(Date.now()/1000)+600}
+ const verifier=payload=>({verifyIdToken:async ({audience,idToken})=>{
+   assert.equal(audience,'web')
+   assert.equal(idToken,'example')
+   return {getPayload:()=>payload}
+ }})
+ const verify=p=>authenticate('Bearer example','web',verifier(p))
+ assert.equal((await verify(valid)).sub,'user')
+ await assert.rejects(verify({...valid,aud:'another'}))
+ await assert.rejects(verify({...valid,exp:1}))
+ await assert.rejects(authenticate(undefined,'web'))
+ await assert.rejects(authenticate('Bearer example',''))
+ await assert.rejects(authenticate('Bearer example','web',{verifyIdToken:async()=>{throw Error()}}))
+})
