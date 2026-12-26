@@ -28,6 +28,7 @@ jobs:
         env:
           CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           API: ${{ vars.SKILLSPROUT_API }}
+      - run: python3 store/check_bundle.py build/app/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-aab

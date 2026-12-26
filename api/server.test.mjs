@@ -34,3 +34,31 @@ test('only verified Google credentials for the configured web client',async()=>{
  await assert.rejects(authenticate('Bearer example',''))
  await assert.rejects(authenticate('Bearer example','web',{verifyIdToken:async()=>{throw Error()}}))
 })
+import {queue,emailKey} from './reports.mjs'
+import {screen} from './safety.mjs'
+import {mkdtempSync,readdirSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+test('private reports support targeted deletion, email requests and expiry',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'sprout-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const reports=queue(dir)
+ const item={reason:'Unsafe or offensive',excerpt:'Example'}
+ reports.add({sub:'first'},item)
+ reports.add({sub:'second',emailKey:emailKey('test@example.org')},item)
+ reports.erase('first')
+ assert.equal(readdirSync(dir).length,1)
+ reports.eraseVerifiedEmail('TEST@example.org')
+ assert.equal(readdirSync(dir).length,0)
+ reports.add({sub:'third'},item)
+ reports.purge(Date.now()+31*86400000)
+ assert.equal(readdirSync(dir).length,0)
+ assert.throws(()=>reports.add({sub:'third'},{...item,excerpt:''}))
+})
+test('screening blocks unsafe, unknown and unavailable decisions',async()=>{
+ const check=content=>screen('sample',async()=>Response.json({choices:[{message:{content}}]}))
+ await check('ALLOW')
+ await assert.rejects(check('BLOCK'))
+ await assert.rejects(check('Maybe'))
+ await assert.rejects(screen('test',async()=>new Response('',{status:503})))
+})

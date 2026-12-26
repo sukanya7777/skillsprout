@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {Script} from 'node:vm'
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8')
 const source=read('../api/server.mjs')
-const core=source.slice(source.indexOf('const languages='),source.indexOf('let count=')).replaceAll('export ','')
+const core=source.slice(source.indexOf('const languages='),source.indexOf('const reports=')).replaceAll('export ','')
 export const code=core+'\n'+read('./handler.cjs')
 new Script(code)
 const ref=Ref=>({Ref})

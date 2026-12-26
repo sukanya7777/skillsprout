@@ -1,3 +1,4 @@
+import 'policies.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -28,7 +29,7 @@ class _GateState extends State<SignInGate> {
   StreamSubscription<GoogleSignInAuthenticationEvent>? events;
   Timer? expiry;
   String? user, error;
-  bool ready = false, busy = false;
+  bool ready = false, busy = false, accepted = false;
   @override
   void initState() {
     super.initState();
@@ -74,7 +75,7 @@ class _GateState extends State<SignInGate> {
       error = null;
     });
     try {
-      if (token == null) throw Exception();
+      if (!accepted || token == null) throw Exception();
       final response = await http
           .post(
             Uri.parse('$endpoint/api/session'),
@@ -109,6 +110,7 @@ class _GateState extends State<SignInGate> {
     Navigator.of(context).popUntil((route) => route.isFirst);
     setState(() {
       user = null;
+      accepted = false;
       _token = null;
     });
     google.signOut().catchError((_) {});
@@ -148,7 +150,19 @@ class _GateState extends State<SignInGate> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                if (busy || (!ready && error == null))
+                const Policies(),
+                CheckboxListTile(
+                  value: accepted,
+                  onChanged: busy
+                      ? null
+                      : (v) => setState(() => accepted = v ?? false),
+                  title: const Text(
+                    'I am 18 or older and agree to the Terms and Conditions.',
+                  ),
+                ),
+                if (!accepted)
+                  const Text('Confirm above to continue.')
+                else if (busy || (!ready && error == null))
                   const CircularProgressIndicator()
                 else if (ready && kIsWeb)
                   web.renderButton()

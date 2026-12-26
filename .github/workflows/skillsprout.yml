@@ -12,6 +12,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --prefix api --ignore-scripts
+      - run: node store/pages.mjs --check
       - run: node --test api/server.test.mjs infra/template.test.mjs
       - uses: actions/setup-java@v4
         with:
@@ -34,3 +35,9 @@ jobs:
         with:
           name: skillsprout-android-debug
           path: build/app/outputs/flutter-apk/app-debug.apk
+      - name: Check release compilation and native alignment without publishing
+        run: |
+          flutter build appbundle --release --dart-define=API=https://api.cherugonditech.site --dart-define="GOOGLE_WEB_CLIENT_ID=$CLIENT_ID"
+          python3 store/check_bundle.py build/app/outputs/bundle/release/app-release.aab
+        env:
+          CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}

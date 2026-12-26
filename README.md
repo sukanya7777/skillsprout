@@ -77,3 +77,9 @@ Run the Node service behind HTTPS on loopback. Set GOOGLE_WEB_CLIENT_ID, WEB_ORI
 ## Android
 
 The workflow produces unsigned artifacts for local signing. Keep signing materials outside the checkout. The practice build uses application ID `in.skillsprout.app` and version 0.2.0 (2). Increment the build number before another Play upload. A connected AI edition needs content safety and in-app reporting review before Play submission.
+
+## Google Play preparation
+
+See the [store listing, Data safety worksheet and review steps](store/README.md). The Google-only build is intended for adults 18+. Open the policy pages before sign-in or in Garden. Garden → Delete account removes server reports and this account’s work on the current device, then signs out. It cannot remove copies on other devices. After editing assets/legal.json run `node store/pages.mjs` to regenerate the public pages.
+
+AI requests pass through Sarvam safety checks. Lesson reports go to a private server directory. Set REPORT_DIR to persistent storage outside the public site and review the operations section before launch.

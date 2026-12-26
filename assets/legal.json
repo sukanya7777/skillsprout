@@ -1,0 +1,29 @@
+{
+  "email":"teamintuition77@gmail.com",
+  "updated":"26 December 2026",
+  "pages":{
+    "privacy":{"title":"Privacy Policy","sections":[
+      ["Who runs SkillSprout","Sukanya Cherugondi operates SkillSprout for adults aged 18 and over. This policy covers the Android app, web app and learning service."],
+      ["Google sign-in","Google authenticates you. The server verifies your Google ID token, which may include your name, email and profile image. We use your Google account identifier to separate saved work. The app keeps the token in memory until sign-out or expiry. We do not keep a separate profile database or receive your Google password."],
+      ["Work on this device","Your courses, project answers, progress and language are saved locally until you delete them or clear app or browser data. Signing out leaves them on the device. The earlier practice edition stored work without an account. Copying a project places a separate copy on your clipboard."],
+      ["AI lessons and audio","When you use an AI feature, SkillSprout sends the relevant goal, level, language, lesson, question or draft to our server and Sarvam AI to check safety and generate a course, answer, feedback or speech. Our server processes these requests in memory. We do not send your Google token to Sarvam. Android temporarily caches audio for playback. Avoid personal or confidential details."],
+      ["Reports and support","If you choose to report content, the developer receives the displayed excerpt, reason and a pseudonymous identifier to handle abuse and deletion. Reports are stored privately on the server for up to 30 days and removed earlier on account deletion. Support email includes your address and message. We keep it to resolve the request and delete it within 30 days after closure unless legally required to retain it."],
+      ["Service providers and security","Google provides authentication. Hosting, font and network providers may process technical information such as IP addresses, device details and request times for delivery and security. Provider records follow their respective retention policies. We use HTTPS for production traffic. We do not sell personal information or use advertising or analytics SDKs."],
+      ["Your choices","Use Garden → Delete account to remove this account’s local work and server reports. Repeat on other devices. You can also email us for deletion, access or correction. Deletion does not remove your Google account, copies you shared or separate provider records. For a suspected underage account or a privacy concern, contact us below."]
+    ]},
+    "terms":{"title":"Terms and Conditions","sections":[
+      ["Using SkillSprout","SkillSprout is a learning app provided by Sukanya Cherugondi for adults aged 18 or older. By agreeing and signing in, you accept these terms. Keep your Google account secure. You may stop using SkillSprout at any time."],
+      ["Practice and AI","Lessons and examples are educational. AI can generate incorrect, biased or inappropriate answers. Check important facts independently. Practice scenarios are fictional and do not provide medical, legal or financial advice. SkillSprout does not guarantee earnings, qualifications or results."],
+      ["Your work","You retain your rights to your original submissions. Only submit material you are allowed to use. You allow us and our providers to process it to deliver the features you request, check safety and investigate reports. Keep a separate copy of work you want to preserve."],
+      ["Acceptable use","Do not use SkillSprout to exploit children, harass others, spread hate, impersonate people, deceive, commit fraud, cause harm, infringe rights or bypass service limits. Use Report AI content in a lesson to flag unsafe output. We may restrict misuse."],
+      ["Availability and changes","This release is free. AI features have usage limits and may be unavailable. Features and terms may change. We will publish updated terms here and notify users of material changes before they apply. Nothing in these terms limits rights that cannot lawfully be excluded."],
+      ["Leaving SkillSprout","You can delete your SkillSprout account through Garden or request help by email. The Privacy Policy explains what we process, how long we keep it and what deletion covers."]
+    ]},
+    "delete-account":{"title":"Delete account","sections":[
+      ["Delete your SkillSprout account","In SkillSprout, open Garden → Delete account, review what will be removed and select Delete permanently. This signs you out, removes your courses, language, answers and progress from this installation and deletes your server reports. This cannot be undone."],
+      ["No app or device access?","Email us from the Google address you used for SkillSprout with the subject Delete my SkillSprout account. You do not need to reinstall the app. We may ask you to verify ownership. Never send passwords, verification codes or API keys. We aim to complete verified requests within 30 days."],
+      ["Other devices and older versions","We cannot remotely erase local storage. Clear the app’s storage on each device or clear site data in each browser, including for older practice versions. Clearing site or app storage removes every local account’s work there. Save any projects you want first."],
+      ["What remains","Your Google account remains active. You can remove SkillSprout in Google Account → Third-party connections. Signing in again can start a fresh profile. Copies you shared and independent provider records are outside our control. We delete support correspondence within 30 days after closure unless retention is required by law."]
+    ]}
+  }
+}

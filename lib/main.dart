@@ -1,3 +1,4 @@
+import 'policies.dart';
 import 'dart:convert';
 import 'sign_in.dart';
 import 'package:flutter/foundation.dart';
@@ -39,6 +40,21 @@ const langs = {
   'ur': 'اردو',
 };
 bool get android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+Future<void> accountRequest(String path, Map<String, String> payload) async {
+  final response = await http
+      .post(
+        Uri.parse('$endpoint/api/$path'),
+        headers: authHeaders,
+        body: jsonEncode(payload),
+      )
+      .timeout(const Duration(seconds: 20));
+  if (response.statusCode != 200 ||
+      jsonDecode(response.body)[path == 'report' ? 'received' : 'deleted'] !=
+          true) {
+    throw Exception();
+  }
+}
+
 Future<dynamic> ask(String mode, String text, String lang) async {
   final r = await http
       .post(
@@ -47,6 +63,7 @@ Future<dynamic> ask(String mode, String text, String lang) async {
         body: jsonEncode({'text': text, 'lang': lang}),
       )
       .timeout(const Duration(seconds: 92));
+  if (r.statusCode == 422) throw const FormatException('Safety check');
   if (r.statusCode != 200) throw Exception('Service unavailable');
   return jsonDecode(utf8.decode(r.bodyBytes))['value'];
 }
@@ -233,6 +250,7 @@ class _HomeState extends State<Home> {
         language,
       );
       if (lessons is! List || lessons.length != 7) throw Exception();
+      if (!mounted) return;
       courses.insert(0, Course(topic, language, lessons, {}));
       await save();
       if (mounted) {
@@ -241,11 +259,13 @@ class _HomeState extends State<Home> {
           tab = 0;
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         toast(
           context,
-          'Course unavailable. Check the server key and try again.',
+          e is FormatException
+              ? 'Choose a safe learning topic.'
+              : 'Course unavailable. Try again later.',
         );
       }
     } finally {
@@ -471,6 +491,26 @@ class _HomeState extends State<Home> {
       'Every completed assignment grows your project. Your work stays on this device.',
     ),
     gap(),
+    if (!busy)
+      Policies(
+        delete: () async {
+          await clearAccount(
+            prefs,
+            widget.account,
+            () => accountRequest('delete-account', {}),
+          );
+          if (!mounted) return;
+          if (android) await channel.invokeMethod('stop').catchError((_) {});
+          if (!mounted) return;
+          toast(
+            context,
+            'SkillSprout account deleted on this device. Server reports removed.',
+          );
+          widget.logout();
+        },
+      )
+    else
+      const Text('Account actions will be available after course creation.'),
     TextButton.icon(
       icon: const Icon(Icons.privacy_tip_outlined),
       label: const Text('Privacy & local data'),
@@ -481,7 +521,7 @@ class _HomeState extends State<Home> {
             title: const Text('Privacy & local data'),
             content: SingleChildScrollView(
               child: Text(
-                'SkillSprout saves courses, language and answers on this device. Copy project puts text on your clipboard. Google sign-in is required. Local progress is separate for each Google account. ${endpoint.isEmpty ? 'This edition has no connected AI service.' : 'AI requests send lesson text, goals, questions or drafts to our server and Sarvam. Avoid personal details.'} For privacy questions visit github.com/sukanya7777/skillsprout/issues. Never post private details. Erasing deletes all saved work here permanently.',
+                'SkillSprout saves courses, language and answers on this device. Copy project puts text on your clipboard. Google sign-in is required. Local progress is separate for each Google account. ${endpoint.isEmpty ? 'This edition has no connected AI service.' : 'AI requests send lesson text, goals, questions or drafts to our server and Sarvam. Avoid personal details.'} See the Privacy Policy for support. Erasing deletes all saved work here permanently.',
               ),
             ),
             actions: [
@@ -768,8 +808,53 @@ class _LessonState extends State<Lesson> {
       } else {
         result = reply;
       }
+    } catch (e) {
+      result = e is FormatException
+          ? 'Try a different, safe learning question.'
+          : 'Could not connect. Your work is still here.';
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> report() async {
+    final text = [result, ...row.whereType<String>()].join('\n');
+    final excerpt = text.length > 2000 ? text.substring(0, 2000) : text;
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Report AI content'),
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'Select a reason to send this excerpt to SkillSprout for review. It may include personal details.\n\n$excerpt',
+            ),
+          ),
+          for (final label in [
+            'Unsafe or offensive',
+            'Incorrect or misleading',
+            'Privacy concern',
+            'Other',
+          ])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, label),
+              child: Text(label),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+    if (reason == null || !mounted) return;
+    setState(() => busy = true);
+    try {
+      await accountRequest('report', {'reason': reason, 'excerpt': excerpt});
+      if (mounted) toast(context, 'Report sent to SkillSprout.');
     } catch (_) {
-      result = 'Could not connect. Your work is still here.';
+      if (mounted) toast(context, 'Could not send your report. Please retry.');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -798,7 +883,18 @@ class _LessonState extends State<Lesson> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(c.name), actions: [Text('${i + 1} / 7    ')]),
+    appBar: AppBar(
+      title: Text(c.name),
+      actions: [
+        if (endpoint.isNotEmpty)
+          IconButton(
+            tooltip: 'Report AI content',
+            onPressed: busy ? null : report,
+            icon: const Icon(Icons.flag_outlined),
+          ),
+        Text('${i + 1} / 7    '),
+      ],
+    ),
     body: SafeArea(
       child: page([
         LinearProgressIndicator(
@@ -957,6 +1053,11 @@ class _LessonState extends State<Lesson> {
               ),
             if (busy) const LinearProgressIndicator(),
             if (result.isNotEmpty) body(result),
+            TextButton.icon(
+              onPressed: busy ? null : report,
+              icon: const Icon(Icons.flag_outlined),
+              label: const Text('Report AI content'),
+            ),
           ], color: mint),
         ],
       ]),

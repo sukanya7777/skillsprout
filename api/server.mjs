@@ -1,3 +1,5 @@
+import {queue} from './reports.mjs'
+import {screen} from './safety.mjs'
 import {authenticate} from './auth.mjs'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
@@ -31,6 +33,13 @@ export async function service(action,{text,lang},send=fetch){
  if(typeof value!=='string'||!value.trim())throw Error('Empty response')
  return {value:action==='course'?validate(JSON.parse(value.replace(/^```(?:json)?\s*|\s*```$/g,''))):value}
 }
+const reports=queue()
+serverCleanup()
+function serverCleanup(){
+ const purge=()=>{try{reports.purge()}catch{console.error('Report cleanup failed')}}
+ purge()
+ setInterval(purge,3600000).unref()
+}
 let count=0,reset=0
 export const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname
@@ -49,20 +58,32 @@ export const server=createServer(async(req,res)=>{
    if(req.method!=='POST'||req.headers['content-type']?.split(';')[0]!=='application/json')return fail(400)
    let identity
    try { identity=await authenticate(req.headers.authorization) } catch {return fail(401)}
-   if(path==='/api/session')return res.end(JSON.stringify(identity))
-   if(!process.env.SARVAM_API_KEY)return fail(503)
+   if(path==='/api/session')return res.end(JSON.stringify({sub:identity.sub,exp:identity.exp}))
+   if(path==='/api/delete-account'){
+     try{reports.erase(identity.sub);return res.end('{"deleted":true}')}catch{return fail(503)}
+   }
+   const reporting=path==='/api/report'
+   if(!reporting&&!process.env.SARVAM_API_KEY)return fail(503)
    if(Date.now()>reset){count=0;reset=Date.now()+3600000}
-   if(++count>60)return fail(429)
+   if(!reporting&&++count>60)return fail(429)
    try{
      let input=''
      req.setEncoding('utf8')
      for await(const chunk of req){input+=chunk;if(input.length>6000)return fail(413)}
-     res.end(JSON.stringify(await service(path.slice(5),JSON.parse(input))))
-   }catch{fail(502)}
+     const payload=JSON.parse(input)
+     if(reporting){reports.add(identity,payload);return res.end('{"received":true}')}
+     const action=path.slice(5)
+     if(!['tutor','feedback','listen','course'].includes(action)||typeof payload.text!=='string'||payload.text.length>1800||!payload.text.trim()||!Object.hasOwn(languages,payload.lang))return fail(400)
+     await screen(payload.text)
+     const answer=await service(action,payload)
+     if(action!=='listen')await screen(JSON.stringify(answer.value))
+     res.end(JSON.stringify(answer))
+   }catch(e){fail(e.message==='Blocked'?422:502)}
    return
  }
  try{
-   const file=resolve(root,'.'+(path==='/'?'/index.html':decodeURIComponent(path)))
+   const route=['/privacy','/terms','/delete-account'].includes(path)?path+'.html':path
+   const file=resolve(root,'.'+(route==='/'?'/index.html':decodeURIComponent(route)))
    if(!file.startsWith(root+sep))throw Error()
    const bytes=await readFile(file)
    res.setHeader('Content-Type',mime[extname(file)]||'application/octet-stream')
