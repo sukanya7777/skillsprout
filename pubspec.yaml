@@ -1,7 +1,7 @@
 name: skillsprout
 description: Short lessons, local challenges and a portfolio you can show.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 environment:
   sdk: ^3.9.0
 dependencies:

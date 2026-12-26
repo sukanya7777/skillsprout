@@ -270,6 +270,8 @@ class _HomeState extends State<Home> {
                       ? tr(
                           'BUSINESS  /  HYDERABAD|व्यवसाय  /  हैदराबाद|వ్యాపారం  /  హైదరాబాద్',
                         )
+                      : c.name == studio
+                      ? 'PHOTOGRAPHY  /  JAIPUR'
                       : 'AI COURSE  /  ${langs[c.lang]}',
                 ),
               ),
@@ -342,6 +344,60 @@ class _HomeState extends State<Home> {
     );
   }
 
+  static const studio = 'Phone photography';
+  Widget library() => page([
+    title('Pick a project', 32),
+    gap(),
+    body(
+      'Seven short challenges. One project you can keep. These courses work without a Sarvam connection.',
+    ),
+    gap(),
+    box([
+      label('PHOTOGRAPHY  /  JAIPUR'),
+      gap(),
+      title(studio, 25),
+      gap(),
+      body(
+        'Turn a sunny window and a sheet of paper into a jewellery studio. Build a shot list for a local maker. • English',
+      ),
+      gap(),
+      FilledButton(
+        onPressed: busy
+            ? null
+            : () async {
+                setState(() => busy = true);
+                try {
+                  if (!courses.any((c) => c.name == studio)) {
+                    final data = jsonDecode(
+                      await rootBundle.loadString('assets/studio.json'),
+                    );
+                    courses.insert(0, Course(studio, 'en', data, {}));
+                    await save();
+                  }
+                  if (mounted) setState(() => tab = 0);
+                } finally {
+                  if (mounted) setState(() => busy = false);
+                }
+              },
+        child: Text(
+          courses.any((c) => c.name == studio) ? 'View course' : 'Add to Learn',
+        ),
+      ),
+    ], color: mint),
+    gap(),
+    box([
+      title(starter.name, 24),
+      gap(),
+      body(
+        'Plan a lunch service for an office in Madhapur. • English, हिन्दी, తెలుగు',
+      ),
+      gap(),
+      OutlinedButton(
+        onPressed: () => open(starter, notes.length % 7),
+        child: const Text('Open challenge'),
+      ),
+    ]),
+  ]);
   Widget createPage() => page([
     title('What will you grow?', 32),
     gap(),
@@ -389,20 +445,7 @@ class _HomeState extends State<Home> {
       onChanged: busy ? null : (v) => level = v!,
     ),
     gap(),
-    if (endpoint.isEmpty)
-      box([
-        title('Practice mode', 20),
-        gap(8),
-        body(
-          'Connect a Sarvam server to generate a course. The full Hyderabad challenge works offline.',
-        ),
-        gap(),
-        FilledButton(
-          onPressed: () => setState(() => tab = 0),
-          child: const Text('Try the free course'),
-        ),
-      ], color: mint)
-    else ...[
+    ...[
       body(
         'Your topic and level go to Sarvam. Leave out personal information. AI lessons can contain mistakes.',
       ),
@@ -421,6 +464,42 @@ class _HomeState extends State<Home> {
       'Every completed assignment grows your project. Your work stays on this device.',
     ),
     gap(),
+    TextButton.icon(
+      icon: const Icon(Icons.privacy_tip_outlined),
+      label: const Text('Privacy & local data'),
+      onPressed: () async {
+        final erase = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Privacy & local data'),
+            content: SingleChildScrollView(
+              child: Text(
+                'SkillSprout saves courses, language and answers on this device. Copy project puts text on your clipboard. No account or advertising is used. ${endpoint.isEmpty ? 'This edition has no connected AI service.' : 'AI requests send lesson text, goals, questions or drafts to our server and Sarvam. Avoid personal details.'} For privacy questions visit github.com/sukanya7777/skillsprout/issues. Never post private details. Erasing deletes all saved work here permanently.',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Close'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Erase all progress'),
+              ),
+            ],
+          ),
+        );
+        if (erase == true && mounted) {
+          courses.clear();
+          notes.clear();
+          goal.clear();
+          lang = 0;
+          await prefs.remove('lang');
+          await save();
+          if (mounted) setState(() => tab = 0);
+        }
+      },
+    ),
     for (final c in [starter, ...courses]) ...[
       box([
         Row(
@@ -487,7 +566,10 @@ class _HomeState extends State<Home> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.spa, size: 29),
+              CircleAvatar(
+                radius: 19,
+                backgroundImage: AssetImage("assets/mithu.png"),
+              ),
               SizedBox(width: 6),
               Text(
                 'SkillSprout',
@@ -522,7 +604,7 @@ class _HomeState extends State<Home> {
       ),
       body: SafeArea(
         child: tab == 1
-            ? createPage()
+            ? (endpoint.isEmpty ? library() : createPage())
             : tab == 2
             ? garden()
             : page([
@@ -553,7 +635,9 @@ class _HomeState extends State<Home> {
           ),
           NavigationDestination(
             icon: const Icon(Icons.add_circle_outline),
-            label: tr('Create|बनाएँ|సృష్టించండి'),
+            label: endpoint.isEmpty
+                ? tr('Explore|खोजें|అన్వేషించండి')
+                : tr('Create|बनाएँ|సృష్టించండి'),
           ),
           NavigationDestination(
             icon: const Icon(Icons.yard_outlined),
