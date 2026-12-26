@@ -1,0 +1,872 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+const green = Color(0xff124c39),
+    ink = Color(0xff192f28),
+    mango = Color(0xffffcc59),
+    paper = Color(0xfffaf8ef),
+    mint = Color(0xffdff2d9);
+const endpoint = String.fromEnvironment('API');
+const channel = MethodChannel('sprout/voice');
+const langs = {
+  'en': 'English',
+  'hi': 'हिन्दी',
+  'te': 'తెలుగు',
+  'ta': 'தமிழ்',
+  'bn': 'বাংলা',
+  'gu': 'ગુજરાતી',
+  'kn': 'ಕನ್ನಡ',
+  'ml': 'മലയാളം',
+  'mr': 'मराठी',
+  'pa': 'ਪੰਜਾਬੀ',
+  'od': 'ଓଡ଼ିଆ',
+  'as': 'অসমীয়া',
+  'brx': 'Bodo',
+  'doi': 'Dogri',
+  'ks': 'Kashmiri',
+  'kok': 'Konkani',
+  'mai': 'Maithili',
+  'mni': 'Manipuri',
+  'ne': 'Nepali',
+  'sa': 'Sanskrit',
+  'sat': 'Santali',
+  'sd': 'Sindhi',
+  'ur': 'اردو',
+};
+bool get android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+Future<dynamic> ask(String mode, String text, String lang) async {
+  final r = await http
+      .post(
+        Uri.parse('$endpoint/api/$mode'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'text': text, 'lang': lang}),
+      )
+      .timeout(const Duration(seconds: 92));
+  if (r.statusCode != 200) throw Exception('Service unavailable');
+  return jsonDecode(utf8.decode(r.bodyBytes))['value'];
+}
+
+void main() => runApp(const Sprout());
+
+class Sprout extends StatelessWidget {
+  const Sprout({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    title: 'SkillSprout',
+    theme: ThemeData(
+      scaffoldBackgroundColor: paper,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: green,
+        primary: green,
+        surface: paper,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: paper,
+        foregroundColor: green,
+        scrolledUnderElevation: 0,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 54),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(17),
+          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    ),
+    home: const Home(),
+  );
+}
+
+Widget title(String s, [double size = 26]) => Text(
+  s,
+  style: TextStyle(
+    fontSize: size,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -.6,
+    height: 1.15,
+    color: ink,
+  ),
+);
+Widget label(String s) => Text(
+  s,
+  style: const TextStyle(
+    color: green,
+    fontSize: 12,
+    letterSpacing: 1.35,
+    fontWeight: FontWeight.w800,
+  ),
+);
+Widget body(String s) =>
+    Text(s, style: const TextStyle(fontSize: 16, height: 1.45, color: ink));
+Widget gap([double s = 16]) => SizedBox(height: s);
+Widget box(List<Widget> children, {Color color = Colors.white}) => Container(
+  padding: const EdgeInsets.all(20),
+  decoration: BoxDecoration(
+    color: color,
+    borderRadius: BorderRadius.circular(24),
+  ),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: children,
+  ),
+);
+Widget page(List<Widget> children) => Align(
+  alignment: Alignment.topCenter,
+  child: ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 680),
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 44),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    ),
+  ),
+);
+void toast(BuildContext c, String s) => ScaffoldMessenger.of(c)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(s)));
+
+class Course {
+  final String name, lang;
+  final List rows;
+  final Map<String, dynamic> notes;
+  Course(this.name, this.lang, this.rows, this.notes);
+  factory Course.read(Map data) =>
+      Course(data['name'], data['lang'], data['rows'], data['notes']);
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'lang': lang,
+    'rows': rows,
+    'notes': notes,
+  };
+}
+
+class Home extends StatefulWidget {
+  const Home({super.key});
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  late SharedPreferences prefs;
+  late List rows;
+  final notes = <String, dynamic>{};
+  final courses = <Course>[];
+  final goal = TextEditingController();
+  int tab = 0, lang = 0;
+  String language = 'en', level = 'Beginner';
+  bool ready = false, busy = false;
+  String tr(String s) => s.split('|')[lang];
+  Course get starter => Course(
+    tr('Hyderabad Tiffin Co.|हैदराबाद टिफ़िन|హైదరాబాద్ టిఫిన్'),
+    langs.keys.elementAt(lang),
+    rows
+        .map(
+          (r) => [
+            for (final x in r)
+              if (x is String && x.contains('|')) tr(x) else x,
+          ],
+        )
+        .toList(),
+    notes,
+  );
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  Future<void> load() async {
+    rows = jsonDecode(await rootBundle.loadString('assets/tiffin.json'));
+    prefs = await SharedPreferences.getInstance();
+    lang = prefs.getInt('lang') ?? 0;
+    notes.addAll(jsonDecode(prefs.getString('plan') ?? '{}'));
+    for (final data in jsonDecode(prefs.getString('custom') ?? '[]')) {
+      courses.add(Course.read(data));
+    }
+    if (mounted) setState(() => ready = true);
+  }
+
+  Future<void> save() async {
+    await prefs.setString('plan', jsonEncode(notes));
+    await prefs.setString('custom', jsonEncode(courses));
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    goal.dispose();
+    super.dispose();
+  }
+
+  Future<void> create() async {
+    if (goal.text.trim().isEmpty) {
+      toast(context, 'Enter a topic to practise.');
+      return;
+    }
+    setState(() => busy = true);
+    try {
+      final topic = goal.text.trim();
+      final lessons = await ask(
+        'course',
+        'Level: $level. Goal: $topic',
+        language,
+      );
+      if (lessons is! List || lessons.length != 7) throw Exception();
+      courses.insert(0, Course(topic, language, lessons, {}));
+      await save();
+      if (mounted) {
+        setState(() {
+          goal.clear();
+          tab = 0;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        toast(
+          context,
+          'Course unavailable. Check the server key and try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> open(Course c, int i) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Lesson(course: c, index: i, save: save),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Widget path(Course c) {
+    final n = c.notes.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        box([
+          Row(
+            children: [
+              Expanded(
+                child: label(
+                  c.notes == notes
+                      ? tr(
+                          'BUSINESS  /  HYDERABAD|व्यवसाय  /  हैदराबाद|వ్యాపారం  /  హైదరాబాద్',
+                        )
+                      : 'AI COURSE  /  ${langs[c.lang]}',
+                ),
+              ),
+              const Icon(Icons.auto_awesome, color: green),
+            ],
+          ),
+          gap(),
+          Row(
+            children: [
+              Expanded(child: title(c.name, 29)),
+              const SizedBox(width: 8),
+              if (c.notes == notes) const Cart(),
+            ],
+          ),
+          gap(),
+          Text(
+            '$n / 7  ${tr("lessons complete|पाठ पूरे|పాఠాలు పూర్తి")}',
+            style: const TextStyle(fontWeight: FontWeight.bold, color: ink),
+          ),
+          gap(8),
+          LinearProgressIndicator(
+            value: n / 7,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(9),
+            backgroundColor: Colors.white60,
+          ),
+          gap(),
+          FilledButton.icon(
+            onPressed: () => n == 7 ? setState(() => tab = 2) : open(c, n),
+            icon: Icon(n == 7 ? Icons.park : Icons.play_arrow_rounded),
+            label: Text(
+              n == 7
+                  ? tr('See project|प्रोजेक्ट देखें|ప్రాజెక్ట్ చూడండి')
+                  : n == 0
+                  ? tr('Start lesson 1|पहला पाठ शुरू करें|మొదటి పాఠం మొదలు')
+                  : tr('Continue learning|आगे बढ़ें|కొనసాగించండి'),
+            ),
+          ),
+        ], color: c.notes == notes ? mango : const Color(0xffdcd1ff)),
+        gap(22),
+        title(tr('Your roadmap|आपकी राह|మీ పాఠాలు'), 21),
+        gap(12),
+        for (int i = 0; i < 7; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: Material(
+              color: i == n ? mint : Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              child: ListTile(
+                minVerticalPadding: 12,
+                leading: CircleAvatar(
+                  backgroundColor: i <= n ? green : paper,
+                  foregroundColor: i <= n ? Colors.white : green,
+                  child: i < n ? const Icon(Icons.check) : Text('${i + 1}'),
+                ),
+                title: Text(
+                  c.rows[i][0],
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                trailing: Icon(
+                  i <= n ? Icons.chevron_right : Icons.lock_outline,
+                  size: 20,
+                ),
+                onTap: i <= n ? () => open(c, i) : null,
+              ),
+            ),
+          ),
+        gap(),
+      ],
+    );
+  }
+
+  Widget createPage() => page([
+    title('What will you grow?', 32),
+    gap(),
+    body(
+      'Pick a goal. Sarvam will turn it into seven small lessons with a project you build along the way.',
+    ),
+    gap(),
+    TextField(
+      controller: goal,
+      enabled: !busy,
+      maxLength: 200,
+      maxLines: 3,
+      decoration: const InputDecoration(
+        hintText: 'I want to photograph my handmade jewellery with my phone…',
+      ),
+    ),
+    Wrap(
+      spacing: 6,
+      children: [
+        for (final s in ['Make a kolam', 'Price a kurta', 'Pitch my startup'])
+          ActionChip(
+            label: Text(s),
+            onPressed: busy ? null : () => goal.text = s,
+          ),
+      ],
+    ),
+    gap(),
+    DropdownButtonFormField<String>(
+      initialValue: language,
+      decoration: const InputDecoration(labelText: 'Lesson language'),
+      items: [
+        for (final e in langs.entries)
+          DropdownMenuItem(value: e.key, child: Text(e.value)),
+      ],
+      onChanged: busy ? null : (v) => language = v!,
+    ),
+    gap(),
+    DropdownButtonFormField<String>(
+      initialValue: level,
+      decoration: const InputDecoration(labelText: 'Experience'),
+      items: [
+        for (final s in ['Beginner', 'Intermediate', 'Advanced'])
+          DropdownMenuItem(value: s, child: Text(s)),
+      ],
+      onChanged: busy ? null : (v) => level = v!,
+    ),
+    gap(),
+    if (endpoint.isEmpty)
+      box([
+        title('Practice mode', 20),
+        gap(8),
+        body(
+          'Connect a Sarvam server to generate a course. The full Hyderabad challenge works offline.',
+        ),
+        gap(),
+        FilledButton(
+          onPressed: () => setState(() => tab = 0),
+          child: const Text('Try the free course'),
+        ),
+      ], color: mint)
+    else ...[
+      body(
+        'Your topic and level go to Sarvam. Leave out personal information. AI lessons can contain mistakes.',
+      ),
+      gap(),
+      FilledButton(
+        onPressed: busy ? null : create,
+        child: Text(busy ? 'Growing your course…' : 'Generate my course'),
+      ),
+      if (busy) const LinearProgressIndicator(),
+    ],
+  ]);
+  Widget garden() => page([
+    title('My skill garden', 32),
+    gap(),
+    body(
+      'Every completed assignment grows your project. Your work stays on this device.',
+    ),
+    gap(),
+    for (final c in [starter, ...courses]) ...[
+      box([
+        Row(
+          children: [
+            Icon(
+              c.notes.length == 7 ? Icons.park : Icons.spa,
+              size: 40,
+              color: green,
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: title(c.name, 21)),
+          ],
+        ),
+        gap(),
+        label(
+          '${c.notes.length} / 7   •   ${c.notes.isEmpty
+              ? "SEED"
+              : c.notes.length == 7
+              ? "IN BLOOM"
+              : "GROWING"}',
+        ),
+        gap(),
+        if (c.notes.isEmpty)
+          FilledButton(
+            onPressed: () => open(c, 0),
+            child: const Text('Plant your first seed'),
+          ),
+        for (int i = 0; i < c.notes.length; i++) ...[
+          title(c.rows[i][0], 17),
+          gap(4),
+          body(c.notes['$i']),
+          gap(),
+        ],
+        if (c.notes.isNotEmpty)
+          OutlinedButton.icon(
+            icon: const Icon(Icons.copy),
+            label: const Text('Copy project'),
+            onPressed: () async {
+              await Clipboard.setData(
+                ClipboardData(
+                  text: [
+                    c.name,
+                    for (int i = 0; i < c.notes.length; i++)
+                      '${c.rows[i][0]}\n${c.notes["$i"]}',
+                  ].join('\n\n'),
+                ),
+              );
+              if (mounted) toast(context, 'Project copied.');
+            },
+          ),
+      ], color: mint),
+      gap(),
+    ],
+  ]);
+  @override
+  Widget build(BuildContext context) {
+    if (!ready) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.spa, size: 29),
+              SizedBox(width: 6),
+              Text(
+                'SkillSprout',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          if (tab == 0)
+            DropdownButtonHideUnderline(
+              child: DropdownButton<int>(
+                value: lang,
+                items: [
+                  for (int i = 0; i < 3; i++)
+                    DropdownMenuItem(
+                      value: i,
+                      child: Text(langs.values.elementAt(i)),
+                    ),
+                ],
+                onChanged: (v) {
+                  setState(() => lang = v!);
+                  prefs.setInt('lang', lang);
+                },
+              ),
+            ),
+          const SizedBox(width: 14),
+        ],
+      ),
+      body: SafeArea(
+        child: tab == 1
+            ? createPage()
+            : tab == 2
+            ? garden()
+            : page([
+                title(
+                  tr('Namaste, learner!|नमस्ते, चलिए सीखें!|నమస్కారం!'),
+                  30,
+                ),
+                gap(6),
+                body(
+                  tr(
+                    'Build a skill, one small win at a time.|हर दिन थोड़ा सीखें, कुछ नया बनाएँ।|ఒక్కో అడుగుతో కొత్త నైపుణ్యం నేర్చుకోండి.',
+                  ),
+                ),
+                gap(20),
+                for (final c in courses) path(c),
+                path(starter),
+              ]),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (i) => setState(() => tab = i),
+        indicatorColor: mint,
+        backgroundColor: Colors.white,
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.menu_book_rounded),
+            label: tr('Learn|सीखें|నేర్చుకోండి'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.add_circle_outline),
+            label: tr('Create|बनाएँ|సృష్టించండి'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.yard_outlined),
+            label: tr('Garden|बगीचा|తోట'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class Cart extends StatelessWidget {
+  const Cart({super.key});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 96,
+    height: 94,
+    child: Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        Positioned(
+          top: 19,
+          child: Container(
+            width: 77,
+            height: 57,
+            decoration: BoxDecoration(
+              color: paper,
+              border: Border.all(color: ink, width: 3),
+            ),
+            child: const Icon(
+              Icons.ramen_dining_rounded,
+              color: green,
+              size: 37,
+            ),
+          ),
+        ),
+        for (int i = 0; i < 2; i++)
+          Positioned(
+            top: 70,
+            left: 14.0 + i * 48,
+            child: const CircleAvatar(
+              radius: 10,
+              backgroundColor: ink,
+              child: CircleAvatar(radius: 4, backgroundColor: paper),
+            ),
+          ),
+        Row(
+          children: [
+            for (int i = 0; i < 6; i++)
+              Container(
+                width: 16,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: i.isEven ? const Color(0xffd54b26) : paper,
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(9),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class Lesson extends StatefulWidget {
+  final Course course;
+  final int index;
+  final Future<void> Function() save;
+  const Lesson({
+    super.key,
+    required this.course,
+    required this.index,
+    required this.save,
+  });
+  @override
+  State<Lesson> createState() => _LessonState();
+}
+
+class _LessonState extends State<Lesson> {
+  late Course c = widget.course;
+  late int i = widget.index;
+  late List row = c.rows[i];
+  late final note = TextEditingController(text: c.notes['$i'] ?? '');
+  late int? choice = c.notes.containsKey('$i') ? row[6] : null;
+  final question = TextEditingController();
+  String result = '';
+  bool busy = false;
+  double qty = 20, price = 90;
+  String t(String s) =>
+      s.split('|')[c.lang == 'hi'
+          ? 1
+          : c.lang == 'te'
+          ? 2
+          : 0];
+  @override
+  void dispose() {
+    question.dispose();
+    note.dispose();
+    if (android && endpoint.isNotEmpty) channel.invokeMethod('stop');
+    super.dispose();
+  }
+
+  Future<void> model(String action, String input) async {
+    if (input.trim().isEmpty) {
+      toast(context, 'Write something first.');
+      return;
+    }
+    setState(() {
+      busy = true;
+      result = '';
+    });
+    try {
+      final reply = await ask(action, input, c.lang);
+      if (!mounted) return;
+      if (action == 'listen') {
+        await channel.invokeMethod('listen', base64Decode(reply));
+      } else {
+        result = reply;
+      }
+    } catch (_) {
+      result = 'Could not connect. Your work is still here.';
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> complete() async {
+    if (note.text.trim().isEmpty) {
+      toast(
+        context,
+        t('Write your answer first.|पहले जवाब लिखें।|ముందుగా మీ జవాబు రాయండి.'),
+      );
+      return;
+    }
+    setState(() => busy = true);
+    c.notes['$i'] = note.text.trim();
+    try {
+      await widget.save();
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        setState(() => busy = false);
+        toast(context, 'Could not save. Try again.');
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(c.name), actions: [Text('${i + 1} / 7    ')]),
+    body: SafeArea(
+      child: page([
+        LinearProgressIndicator(
+          value: (i + 1) / 7,
+          color: green,
+          backgroundColor: mint,
+          minHeight: 6,
+        ),
+        gap(24),
+        title(row[0], 31),
+        gap(),
+        body(row[1]),
+        gap(),
+        if (endpoint.isNotEmpty &&
+            android &&
+            langs.keys.take(11).contains(c.lang))
+          TextButton.icon(
+            icon: const Icon(Icons.volume_up),
+            onPressed: busy
+                ? null
+                : () => model('listen', '${row[1]} ${row[2]}'),
+            label: Text(t('Listen|सुनें|వినండి')),
+          ),
+        box([
+          label(t('YOUR TURN|आपकी बारी|మీ వంతు')),
+          gap(10),
+          title(row[2], 20),
+          gap(),
+          for (int a = 0; a < 3; a++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: Material(
+                color: choice != a
+                    ? Colors.white
+                    : choice == row[6]
+                    ? mint
+                    : const Color(0xffffd9c6),
+                borderRadius: BorderRadius.circular(15),
+                child: ListTile(
+                  leading: Text(
+                    String.fromCharCode(65 + a),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: green,
+                    ),
+                  ),
+                  title: Text(row[3 + a]),
+                  trailing: choice == a
+                      ? Icon(a == row[6] ? Icons.check_circle : Icons.refresh)
+                      : null,
+                  onTap: choice == row[6]
+                      ? null
+                      : () => setState(() => choice = a),
+                ),
+              ),
+            ),
+          if (choice != null)
+            body(
+              choice == row[6]
+                  ? row[7]
+                  : t(
+                      'Try another option.|फिर कोशिश करें।|మళ్ళీ ప్రయత్నించండి.',
+                    ),
+            ),
+        ], color: const Color(0xffffe8ac)),
+        gap(),
+        if (i == 6 && c.rows[6][4] == '₹400') ...[
+          box([
+            title(t('Run the counter|अपनी दुकान चलाएँ|మీ దుకాణం నడపండి'), 21),
+            gap(),
+            body('${t("Boxes|डिब्बे|బాక్సులు")}: ${qty.round()}'),
+            Slider(
+              min: 1,
+              max: 40,
+              divisions: 39,
+              value: qty,
+              onChanged: (v) => setState(() => qty = v),
+            ),
+            body('${t("Price|कीमत|ధర")}: ₹${price.round()}'),
+            Slider(
+              min: 50,
+              max: 150,
+              divisions: 20,
+              value: price,
+              onChanged: (v) => setState(() => price = v),
+            ),
+            title(
+              '${t("Result|नतीजा|ఫలితం")}: ₹${(qty * (price - 60) - 200).round()}',
+              22,
+            ),
+            body('${qty.round()} × (₹${price.round()} − ₹60) − ₹200'),
+          ], color: mint),
+          gap(),
+        ],
+        if (choice == row[6]) ...[
+          title(
+            t(
+              'Add to your project|प्रोजेक्ट में जोड़ें|మీ ప్రాజెక్ట్‌కు జోడించండి',
+            ),
+            22,
+          ),
+          gap(10),
+          body(row[8]),
+          gap(10),
+          TextField(
+            controller: note,
+            maxLength: 600,
+            minLines: 3,
+            maxLines: 6,
+            decoration: InputDecoration(
+              hintText: t('Your idea…|आपका विचार…|మీ ఆలోచన…'),
+            ),
+          ),
+          FilledButton(
+            onPressed: busy ? null : complete,
+            child: Text(t('Save & finish|सेव करें|సేవ్ చేయండి')),
+          ),
+          gap(),
+        ],
+        if (endpoint.isNotEmpty) ...[
+          box([
+            title('Ask Sprout', 20),
+            gap(),
+            body(
+              'Only what you submit for tutoring or feedback goes to Sarvam. Avoid personal details.',
+            ),
+            gap(),
+            TextField(
+              controller: question,
+              maxLength: 350,
+              decoration: const InputDecoration(
+                hintText: 'Ask about this lesson',
+              ),
+            ),
+            OutlinedButton(
+              onPressed: busy
+                  ? null
+                  : () => model(
+                      'tutor',
+                      '${row[0]}: ${row[1]}\n${question.text}',
+                    ),
+              child: const Text('Ask tutor'),
+            ),
+            if (note.text.isNotEmpty || choice == row[6])
+              TextButton(
+                onPressed: busy
+                    ? null
+                    : () {
+                        if (note.text.trim().isNotEmpty) {
+                          model('feedback', '${row[8]}\n${note.text}');
+                        } else {
+                          toast(context, 'Add your answer first.');
+                        }
+                      },
+                child: const Text('Review my draft'),
+              ),
+            if (busy) const LinearProgressIndicator(),
+            if (result.isNotEmpty) body(result),
+          ], color: mint),
+        ],
+      ]),
+    ),
+  );
+}

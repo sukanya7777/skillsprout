@@ -1,61 +1,74 @@
-# Hey Granny 🌼
+# 🌱 SkillSprout
 
-**Call Family More · Sarvam hackathon**
+**Learn by doing, one Indian story at a time.**
 
-Grandma speaks Telugu. You usually type in English. Hey Granny lets either of you draft a note, check the translation and listen before opening WhatsApp. A conversation starter helps when you want to call but don't know where to begin.
+You run a lunch counter in Madhapur, Hyderabad. A nearby office needs 40 tiffins by noon. Your kitchen can make 25. What do you promise the customer?
 
-This project adapts the command normalization and confirmation pattern from [Sakhi](https://github.com/sukanya7777/sakhi) at 5f1a429. The family check-ins, message editor and Sarvam backend were built for this edition.
+SkillSprout turns decisions like this into short lessons and a project you can keep. Built for the **Learn a New Skill** track of the Sarvam hackathon.
 
-## Try it in a minute
+<p align="center">
+  <img src="docs/learn.png" width="310" alt="SkillSprout roadmap for Hyderabad Tiffin Co.">
+  <img src="docs/lesson.png" width="310" alt="Choose a customer and add an answer to your project">
+</p>
 
-Open practice.html in Chrome, choose Try a sample, then Review message. The mango pickle note has prepared English, Hindi and Telugu versions. Practice mode uses no AI. Select matching languages to review your own text. Edit family to set a real phone number including country code. Leave it blank to practise without contacting anyone.
+## Try the starter course
 
-## Run with Sarvam
+1. Pick English, हिन्दी or తెలుగు on the Learn tab.
+2. Start **Hyderabad Tiffin Co.** Choose your first customer, plan a two-dish menu, calculate costs, set a price, negotiate a bulk order and test demand.
+3. In lesson seven, change the number of boxes and their price to see the day's result after costs. The figures are fictional.
+4. Open Garden to revisit your work and copy your seven answers as a business plan.
 
-1. Install Node.js 22 or newer. No packages are required.
-2. Clone this repository and enter the project folder.
-3. Create a local .env file containing SARVAM_API_KEY= followed by your [Sarvam key](https://dashboard.sarvam.ai/). Keep it private.
-4. Run npm start and open http://127.0.0.1:3210 in Chrome. Allow microphone access for recording. The configured badge only checks that the server has a key.
-5. Select English and Telugu. Speak for up to 25 seconds, check the transcript and select Review message. Listen, go back to edit or open WhatsApp. Sending remains up to you.
-6. Try “Call Ammamma” with Ammamma selected. Confirm the number before opening the dialler. Log completed calls manually with We spoke today.
+The bundled lessons need no account or API key. Progress and drafts you finish are stored on this device. Clearing app or browser data removes them.
 
-## Sarvam features
+## Sarvam mode
 
-| Feature | Service |
+| Feature | How it works |
 | --- | --- |
-| Speak | Saaras v3 transcription of WebM audio |
-| Clean up speech | Dictate instead of raw transcription |
-| Review in another language | Sarvam Translate v1 |
-| Conversational translation | Mayura v1 for English to the ten playback languages |
-| Listen | Bulbul v3 |
-| Make it warmer | Sarvam 105B |
-| Conversation starter | Sarvam 105B Conversations |
-| Review warning | Sarvam Prism checks the outgoing draft for possible credentials. It can miss things. Never enter secrets. |
+| Create | Enter a goal, level and lesson language. Sarvam 105B drafts seven lessons. The server checks the response structure before returning it. |
+| Ask Sprout | Ask a question about the current lesson or request feedback on a draft. |
+| Listen | Bulbul v3 reads a lesson and question on Android for supported languages. |
 
-The language selectors cover Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu, Urdu and English. Playback is offered for Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and English. The interface is in English. Direct call phrases are limited to English, Hindi, Hinglish and Telugu patterns using the selected contact's exact name. See [Sarvam docs](https://docs.sarvam.ai/) for API availability.
+The custom course menu offers English and 22 Indian languages. Availability and quality vary. The bundled course has three language versions. Some navigation and feedback text remains in English. Generated content can contain errors. Live responses require a valid server key and have not been verified in this build.
 
-## Privacy and testing
+## Run locally
 
-Family entries and call dates use browser storage. Live requests send audio and message content to Sarvam. WhatsApp receives the number and draft when opened. The local server has no user authentication. Add access controls and rate limits before exposing a funded key online. Static hosting only runs practice mode.
+Use Flutter 3.35.7 with Dart 3.9, Android SDK or Chrome, and Node.js 22 for the optional API. From the repository root run
 
-Run npm test for mocked API and command tests. Live behavior depends on model access, credits and browser support. Run node build.js after UI changes to regenerate practice.html.
+```sh
+flutter pub get
+flutter run -d chrome
+```
 
-## Android beta
+For Android, start a device or emulator and run `flutter run`. A debug APK and web bundle are produced by successful [SkillSprout CI runs](https://github.com/sukanya7777/skillsprout/actions/workflows/skillsprout.yml). These are development builds.
 
-[Android releases](https://github.com/sukanya7777/hey-granny/releases) · [Build and demo runs](https://github.com/sukanya7777/hey-granny/actions/workflows/demo.yml)
+### Enable the AI features on web
 
-Download Hey-Granny.apk from the beta release on Android 8 or newer with a current Android System WebView. Open the APK and follow the Android installation prompts. This is a direct install outside Google Play. Compare its SHA-256 to the release notes.
+Create a private local `.env` containing `SARVAM_API_KEY=your_key_here`. The following commands serve the web build and API together. Open http://127.0.0.1:3210 after startup.
 
-In practice mode choose Ammamma, scroll down, tap Try a sample, then Review message. No credentials, numbers or microphone access are needed for this example. The sample translation is prewritten.
+```sh
+flutter build web --no-web-resources-cdn --dart-define=API=http://127.0.0.1:3210
+node --env-file=.env api/server.mjs
+```
 
-For live features tap Practice · Settings and enter the trusted HTTPS server origin. The app saves this URL locally. It sends notes and recordings to that server, which calls Sarvam. Never put an API key in the app. Use Forget server to switch back. Numbers stay on your device until you open the dialler or WhatsApp. Contact names may appear in your message. Clearing app storage deletes saved entries.
+For a connected Android build, point `flutter run --dart-define=API=https://your-host.example` at your HTTPS server origin without a trailing slash. The server listens on loopback by default. Set HOST and PORT for your deployment environment. No public backend is provisioned here.
 
-### Hosting a short public demo
+### Privacy and limits
 
-[Set up Render](https://render.com/deploy?repo=https://github.com/sukanya7777/hey-granny) using render.yaml. Supply SARVAM_API_KEY privately on Render. Copy the deployed origin into the Android settings. Verify /status reports live true, then check an actual translation and voice request. The status only checks configuration. A sleeping server can take time to wake.
+The API sends the submitted topic, lesson text, questions or drafts to Sarvam as needed. Keep private data out of prompts. Keep the key on the server. The server is a local demo with a shared 60-request hourly limit per process. Add authentication, per-user quotas and spending controls before exposing it publicly.
 
-The public demo API is unauthenticated. Each running process allows 100 upstream attempts per hour by default, shared among users and reset on restart. This is not a billing cap. Use a dedicated demo key, monitor credits, and turn the service off afterwards. Add authentication and shared quotas for ongoing deployment.
+## Development
 
-### Build
+| Path | Purpose |
+| --- | --- |
+| lib/main.dart | Flutter screens, progress, project export and API calls |
+| assets/tiffin.json | Seven authored scenarios with English, Hindi and Telugu text |
+| android/ | Android application and audio bridge |
+| web/ | Web entry point and install metadata |
+| api/ | Node service and mocked Sarvam tests |
+| test/ | Flutter interaction tests |
 
-On macOS or Linux install Node 22, JDK 17, zip, OpenSSL and Android SDK platform 35 with Build Tools 35.0.0. Set ANDROID_HOME and run bash android/build.sh. It produces Hey-Granny.apk and verifies the signature. The first build creates a personal signing key and password in ~/.hey-granny unless SIGN_DIR points to a different private folder. Back them up securely outside Git. Updates must use the same signing key and a higher version code.
+```sh
+flutter analyze
+flutter test
+node --test api/server.test.mjs
+```

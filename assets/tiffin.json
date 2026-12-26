@@ -1,0 +1,79 @@
+[
+ [
+  "Pick your first customer|पहला ग्राहक चुनें|మొదటి కస్టమర్‌ని ఎంచుకోండి",
+  "Start with people you can reach and a meal they need often. A small test tells you more than a big launch.|ऐसे लोगों से शुरुआत करें जिन्हें आप आसानी से खाना पहुँचा सकें और जिन्हें अक्सर इसकी ज़रूरत हो।|సులువుగా చేరుకోగల, తరచూ భోజనం అవసరమయ్యే వారితో మొదలుపెట్టండి.",
+  "You can deliver within 2 km of Madhapur. Who should you ask first?|आप माधापुर से 2 किमी तक डिलीवरी कर सकते हैं। पहले किससे पूछेंगे?|మాదాపూర్‌లో 2 కి.మీ. వరకు డెలివరీ చేయగలరు. ముందుగా ఎవరిని అడుగుతారు?",
+  "Tourists across Hyderabad|पूरे शहर के पर्यटक|నగరమంతా ఉన్న పర్యాటకులు",
+  "Staff at the office next door|पास के दफ़्तर के कर्मचारी|పక్క ఆఫీసు ఉద్యోగులు",
+  "Followers across India|देश भर के फ़ॉलोअर|దేశవ్యాప్తంగా ఫాలోవర్లు",
+  1,
+  "The office is close enough for repeat lunch deliveries.|पास के दफ़्तर में रोज़ खाना पहुँचाना आसान है।|పక్క ఆఫీసుకి రోజూ భోజనం పంపడం సులువు.",
+  "Who will eat your food, where and when?|आपका खाना कौन, कहाँ और कब खाएगा?|మీ భోజనం ఎవరు, ఎక్కడ, ఎప్పుడు తింటారు?"
+ ],
+ [
+  "Build a tiny menu|छोटा मेन्यू बनाएँ|చిన్న మెనూ తయారు చేయండి",
+  "Two dishes with a shared base keep prep manageable. Count the ingredients you can reuse.|एक ही आधार वाली दो डिश बनाने में समय बचता है।|ఒకే ప్రధాన పదార్థంతో రెండు వంటలు చేస్తే సమయం ఆదా అవుతుంది.",
+  "You have cooked rice and one hour. Pick a pair.|चावल पके हैं और एक घंटा है। क्या बनाएँगे?|అన్నం సిద్ధంగా ఉంది. గంట సమయం ఉంది. ఏ జోడీ ఎంచుకుంటారు?",
+  "Pulihora & curd rice|पुलिहोरा और दही चावल|పులిహోర, పెరుగన్నం",
+  "Dosa & paratha|डोसा और पराठा|దోసె, పరాఠా",
+  "Puri & noodles|पूरी और नूडल्स|పూరీ, నూడుల్స్",
+  0,
+  "Both dishes use the cooked rice.|दोनों में पके चावल काम आएँगे।|రెండింటికీ వండిన అన్నం వాడొచ్చు.",
+  "List two dishes and the ingredient they share.|दो डिश और उनकी साझा सामग्री लिखें।|రెండు వంటలు, వాటిలో ఉమ్మడి పదార్థం రాయండి."
+ ],
+ [
+  "Count every rupee|हर रुपया जोड़ें|ప్రతి రూపాయి లెక్కించండి",
+  "Include every cost that rises with each box. Rent is separate in this exercise.|हर अतिरिक्त डिब्बे का खर्च जोड़ें। इस अभ्यास में किराया अलग है।|ప్రతి అదనపు బాక్స్‌కు అయ్యే ఖర్చు కలపండి. ఈ లెక్కలో అద్దె వేరు.",
+  "Food ₹42, box ₹8, delivery ₹10. Variable cost per box?|खाना ₹42, डिब्बा ₹8, डिलीवरी ₹10। कुल कितना?|భోజనం ₹42, బాక్స్ ₹8, డెలివరీ ₹10. మొత్తం ఎంత?",
+  "₹42",
+  "₹50",
+  "₹60",
+  2,
+  "₹42 + ₹8 + ₹10 = ₹60. Packaging and delivery count too.|₹42 + ₹8 + ₹10 = ₹60। पैकिंग और डिलीवरी भी जोड़ें।|₹42 + ₹8 + ₹10 = ₹60. ప్యాకింగ్, డెలివరీ కూడా లెక్కించాలి.",
+  "Break down the cost of your box.|अपने डिब्बे का खर्च अलग-अलग लिखें।|మీ బాక్స్ ఖర్చులను విడిగా రాయండి."
+ ],
+ [
+  "Set your lunch price|खाने की कीमत तय करें|ధర నిర్ణయించండి",
+  "The selling price minus variable cost is what remains for fixed costs and profit.|बिक्री की कीमत से प्रति डिब्बा खर्च घटाने पर किराए और मुनाफ़े के लिए रकम बचती है।|ధరలోంచి ఒక్కో బాక్స్ ఖర్చు తీసేస్తే అద్దె, లాభానికి మిగులుతుంది.",
+  "At ₹60 cost, what price leaves exactly ₹30 per box?|₹60 खर्च के बाद ठीक ₹30 बचाने के लिए क्या कीमत रखें?|₹60 ఖర్చు పోగా సరిగ్గా ₹30 మిగలాలంటే ధర ఎంత?",
+  "₹90",
+  "₹75",
+  "₹120",
+  0,
+  "₹90 − ₹60 = ₹30 before fixed costs.|₹90 − ₹60 = ₹30, किराया घटाने से पहले।|₹90 − ₹60 = ₹30. ఇంకా అద్దె తీయాలి.",
+  "Set a price and explain what remains per box.|कीमत और प्रति डिब्बा बची रकम लिखें।|ధర, బాక్స్‌కు మిగిలే మొత్తం రాయండి."
+ ],
+ [
+  "Handle a big order|बड़ा ऑर्डर सँभालें|పెద్ద ఆర్డర్ తీసుకోండి",
+  "Before saying yes, check quantity, kitchen capacity and timing.|हाँ कहने से पहले मात्रा, क्षमता और समय जाँचें।|ఒప్పుకునే ముందు సంఖ్య, వంట సామర్థ్యం, సమయం చూడండి.",
+  "The office needs 40 lunches at noon. You can make 25. What do you do?|दोपहर तक 40 डिब्बे चाहिए। आप 25 बना सकते हैं। क्या करेंगे?|మధ్యాహ్నానికి 40 బాక్సులు కావాలి. మీరు 25 చేయగలరు. ఏం చేస్తారు?",
+  "Promise 40|40 का वादा|40 ఇస్తానంటాను",
+  "Offer 25 and ask about a later batch|25 अभी, बाकी के लिए समय पूछें|25కి ఒప్పుకుని మిగతావాటికి సమయం అడుగుతాను",
+  "Deliver 25 without telling them|बिना बताए 25 भेजें|చెప్పకుండా 25 పంపుతాను",
+  1,
+  "Agree on the change before accepting payment.|भुगतान से पहले बदलाव तय करें।|చెల్లింపుకు ముందే మార్పు నిర్ధారించండి.",
+  "Draft a reply with quantity and time.|मात्रा और समय के साथ जवाब लिखें।|సంఖ్య, సమయంతో జవాబు రాయండి."
+ ],
+ [
+  "Test demand|माँग जाँचें|డిమాండ్ తెలుసుకోండి",
+  "A confirmed order is stronger evidence than a like. Start with a small trial.|लाइक से ज़्यादा भरोसेमंद पक्का ऑर्डर है। छोटा प्रयोग करें।|లైక్ కంటే ఖాయమైన ఆర్డర్ మంచి ఆధారం. చిన్నగా పరీక్షించండి.",
+  "Which result best predicts tomorrow’s sales?|कल की बिक्री का सबसे अच्छा संकेत क्या है?|రేపటి అమ్మకాలకు బలమైన సూచన ఏది?",
+  "500 views|500 व्यू|500 వీక్షణలు",
+  "30 likes|30 लाइक|30 లైకులు",
+  "8 confirmed lunch orders|8 पक्के ऑर्डर|8 ఖాయమైన ఆర్డర్లు",
+  2,
+  "Eight people have committed to a particular meal.|आठ लोगों ने खाना तय किया है।|ఎనిమిది మంది భోజనం ఖాయం చేశారు.",
+  "Write a pre-order message with a deadline.|अंतिम समय के साथ ऑर्डर का संदेश लिखें।|గడువుతో ప్రీ ఆర్డర్ సందేశం రాయండి."
+ ],
+ [
+  "Run your first day|पहले दिन का हिसाब|మొదటి రోజు లెక్క",
+  "Calculate daily results by subtracting all variable and fixed costs from sales.|बिक्री से डिब्बों का खर्च और दिन का तय खर्च घटाएँ।|అమ్మకాల నుంచి బాక్సుల ఖర్చు, రోజువారీ స్థిర ఖర్చు తీసేయండి.",
+  "20 boxes at ₹90. Cost ₹60 each plus ₹200 daily overhead. What remains?|20 डिब्बे ₹90 पर। खर्च ₹60 प्रति डिब्बा और ₹200 रोज़ का। कितना बचा?|20 బాక్సులు ఒక్కొక్కటి ₹90. ఖర్చు ₹60 చొప్పున, రోజుకు అదనంగా ₹200. ఎంత మిగిలింది?",
+  "₹600",
+  "₹400",
+  "₹1,800",
+  1,
+  "20 × (₹90 − ₹60) − ₹200 = ₹400 in this example.|20 × (₹90 − ₹60) − ₹200 = ₹400।|20 × (₹90 − ₹60) − ₹200 = ₹400.",
+  "Write your first-day sales target and expected costs.|पहले दिन की बिक्री का लक्ष्य और खर्च लिखें।|మొదటి రోజు అమ్మకాల లక్ష్యం, ఖర్చులు రాయండి."
+ ]
+]
