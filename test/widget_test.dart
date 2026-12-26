@@ -1,3 +1,4 @@
+import "package:flutter/services.dart";
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,6 +6,7 @@ import 'package:skillsprout/main.dart';
 
 void main() {
   testWidgets('learn, retry, save a project and reload', (t) async {
+    rootBundle.evict("assets/tiffin.json");
     SharedPreferences.setMockInitialValues({});
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
@@ -35,5 +37,30 @@ void main() {
     await t.pumpAndSettle();
     await tap('Garden');
     expect(find.text('Madhapur office staff at noon'), findsOneWidget);
+  });
+
+  testWidgets('explore, add, and erase a photography course', (t) async {
+    rootBundle.evict("assets/tiffin.json");
+    SharedPreferences.setMockInitialValues({});
+    await t.pumpWidget(const Sprout());
+    await t.pumpAndSettle();
+    for (final label in [
+      'Explore',
+      'Add to Learn',
+      'Garden',
+      'Privacy & local data',
+      'Erase all progress',
+    ]) {
+      final target = find.text(label);
+      await t.ensureVisible(target);
+      await t.pumpAndSettle();
+      await t.tap(target);
+      await t.pumpAndSettle();
+      if (label == 'Add to Learn') {
+        expect(find.text('Phone photography'), findsOneWidget);
+      }
+    }
+    expect(find.text('Phone photography'), findsNothing);
+    expect((await SharedPreferences.getInstance()).getString('custom'), '[]');
   });
 }

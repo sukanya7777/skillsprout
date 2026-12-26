@@ -11,6 +11,10 @@ SkillSprout turns decisions like this into short lessons and a project you can k
   <img src="docs/lesson.png" width="310" alt="Choose a customer and add an answer to your project">
 </p>
 
+[Open the live app](https://sukanya7777.github.io/skillsprout/) · [Privacy](https://sukanya7777.github.io/skillsprout/privacy.html)
+
+The public practice build includes 14 lessons. Choose **Explore → Add to Learn** for an English product photography project set in Jaipur. Work through lighting, framing, scale and colour, then copy a shot list from Garden. Choose **Garden → Privacy & local data** to erase progress.
+
 ## Try the starter course
 
 1. Pick English, हिन्दी or తెలుగు on the Learn tab.
@@ -70,5 +74,19 @@ The API sends the submitted topic, lesson text, questions or drafts to Sarvam as
 ```sh
 flutter analyze
 flutter test
-node --test api/server.test.mjs
+node --test api/server.test.mjs infra/template.test.mjs
 ```
+
+## Deploy an AWS beta
+
+The static deployment runs independently of the AI service. The beta backend uses a Lambda Function URL, SSM Parameter Store and a DynamoDB table for daily counters. Learning progress stays on the device. AWS usage is billed separately from Indus.
+
+1. Configure a named AWS CLI profile for the intended account. Install Node 22 and AWS CLI v2. Review the generated CloudFormation template with `node infra/template.mjs`.
+2. Run `AWS_PROFILE=your-profile EXPECTED_ACCOUNT=your-account-id bash infra/deploy.sh --set-key`. The script verifies the account before prompting privately for the Indus key. It sets or replaces the SecureString at `/skillsprout/sarvam` in Mumbai by default. Omit the flag to reuse that parameter. The script refuses the default profile.
+3. Test a small tutor request against the printed origin. Set the repository Actions variable `SKILLSPROUT_API` to that HTTPS origin without a trailing slash. Never put a key in that variable. Run **Publish SkillSprout** and **Build Android release** manually to connect those builds.
+4. Monitor billing in both consoles. This is a public demo endpoint with no user authentication. Daily quotas are 200 units overall and 30 per hashed IP, resetting at UTC midnight. Generating a course costs five internal units and other requests cost one. These units do not measure credits. Counter records expire after two days, subject to DynamoDB cleanup delays. CORS restricts browser access but cannot stop direct clients. Add authenticated access and abuse protection before production.
+5. To retire the beta, remove the repository variable, rebuild the clients, delete the skillsprout-beta stack and remove the separate SSM parameter when no longer needed.
+
+## Android
+
+The workflow produces unsigned artifacts for local signing. Keep signing materials outside the checkout. The practice build uses application ID `in.skillsprout.app` and version 0.2.0 (2). Increment the build number before another Play upload. A connected AI edition needs content safety and in-app reporting review before Play submission.
