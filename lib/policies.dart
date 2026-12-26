@@ -128,6 +128,7 @@ class _PolicyState extends State<PolicyPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text('SkillSprout  •  ${s.data!["updated"]}'),
+                  Text('Operated by ${s.data!["operator"]}'),
                   for (final section
                       in s.data!['pages'][widget.slug]['sections']) ...[
                     const SizedBox(height: 22),

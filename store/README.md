@@ -6,6 +6,8 @@ Prepared for the Google-only Android release. This is a draft for the developer 
 
 **App name**  SkillSprout
 
+**Operator and intended publisher**  Cherugondi Technologies Private Limited (organization)
+
 **Short description**  Practise real-world skills through short lessons and hands-on Indian projects.
 
 **Full description**

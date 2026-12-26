@@ -45,6 +45,10 @@ void main() {
     }
 
     await tap('Delete account');
+    expect(
+      find.text('Operated by Cherugondi Technologies Private Limited'),
+      findsOneWidget,
+    );
     expect(find.text('teamintuition77@gmail.com'), findsOneWidget);
     await tap('Delete my SkillSprout account');
     await tap('Cancel');

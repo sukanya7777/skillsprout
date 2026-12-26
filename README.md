@@ -1,5 +1,7 @@
 # 🌱 SkillSprout
 
+Operated by Cherugondi Technologies Private Limited.
+
 **Learn by doing, one Indian story at a time.**
 
 You run a lunch counter in Madhapur, Hyderabad. A nearby office needs 40 tiffins by noon. Your kitchen can make 25. What do you promise the customer?
