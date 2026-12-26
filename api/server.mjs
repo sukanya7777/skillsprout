@@ -1,3 +1,4 @@
+import {ready,reserve} from './budget.mjs'
 import {queue} from './reports.mjs'
 import {screen} from './safety.mjs'
 import {authenticate} from './auth.mjs'
@@ -43,6 +44,14 @@ function serverCleanup(){
 let count=0,reset=0
 export const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname
+ if(path==='/healthz'){
+   try{
+     if(!process.env.GOOGLE_WEB_CLIENT_ID||!process.env.SARVAM_API_KEY)throw Error()
+     await ready()
+     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end('{"status":"ready"}')
+   }catch{res.writeHead(503).end('Unavailable')}
+   return
+ }
  if(path.startsWith('/api/')){
    res.setHeader('Content-Type','application/json')
    const fail=n=>res.writeHead(n).end('{}')
@@ -74,6 +83,7 @@ export const server=createServer(async(req,res)=>{
      if(reporting){reports.add(identity,payload);return res.end('{"received":true}')}
      const action=path.slice(5)
      if(!['tutor','feedback','listen','course'].includes(action)||typeof payload.text!=='string'||payload.text.length>1800||!payload.text.trim()||!Object.hasOwn(languages,payload.lang))return fail(400)
+     if(!await reserve(action))return fail(429)
      await screen(payload.text)
      const answer=await service(action,payload)
      if(action!=='listen')await screen(JSON.stringify(answer.value))

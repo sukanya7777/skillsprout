@@ -1,0 +1,42 @@
+name: Deployment smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['deploy/**','api/**','.github/workflows/stack.yml']
+permissions:
+  contents: read
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GOOGLE_WEB_CLIENT_ID: test
+      SARVAM_API_KEY: test
+      DB_PASSWORD: temporary-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test isolated services and TLS routes
+        run: |
+          set -euo pipefail
+          mkdir -p build/web
+          cp web/*.html web/icon.png build/web/
+          cp store/learn.png deploy/site/
+          certdir=/opt/skillsprout/certs/live/skillsprout
+          sudo mkdir -p "$certdir"
+          sudo openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=cherugonditech.site -addext 'subjectAltName=DNS:cherugonditech.site,DNS:app.cherugonditech.site,DNS:api.cherugonditech.site' -keyout "$certdir/privkey.pem" -out "$certdir/fullchain.pem" 2>/dev/null
+          cd deploy
+          docker compose up -d --build --wait
+          docker compose exec -T nginx nginx -t
+          for host in cherugonditech.site app.cherugonditech.site api.cherugonditech.site; do
+            echo "127.0.0.1 $host" | sudo tee -a /etc/hosts
+          done
+          export CURL_CA_BUNDLE="$certdir/fullchain.pem"
+          bash verify.sh
+          docker compose exec -T api node --input-type=module <<'JS'
+          import {reserve} from './budget.mjs'
+          const grants=await Promise.all(Array.from({length:42},()=>reserve('course')))
+          if(grants.filter(Boolean).length!==40)process.exit(1)
+          process.exit(0)
+          JS
+      - if: failure()
+        run: docker compose -f deploy/compose.yaml logs --tail 30

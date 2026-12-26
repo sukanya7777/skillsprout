@@ -1,0 +1,61 @@
+name: skillsprout
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_USER: sprout
+      POSTGRES_DB: skillsprout
+    volumes:
+      - db:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sprout", "-d", "skillsprout"]
+      interval: 5s
+      retries: 15
+      timeout: 4s
+  api:
+    build: ../api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: sprout
+      PGPASSWORD: ${DB_PASSWORD:?}
+      PGDATABASE: skillsprout
+      WEB_ORIGIN: https://app.cherugonditech.site
+      GOOGLE_WEB_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:?}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:?}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [private, default]
+    volumes:
+      - reports:/data/reports
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3210/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 10
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./site:/srv/site:ro
+      - ../build/web:/srv/web:ro
+      - /opt/skillsprout/acme:/var/www/acme:ro
+      - /opt/skillsprout/certs:/etc/letsencrypt:ro
+    depends_on:
+      api:
+        condition: service_healthy
+networks:
+  private:
+    internal: true
+volumes:
+  db:
+  reports:
