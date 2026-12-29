@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'voice_goal.dart';
 import 'premium.dart';
 import 'policies.dart';
@@ -57,6 +58,19 @@ Future<void> accountRequest(String path, Map<String, String> payload) async {
   }
 }
 
+class ServiceFailure implements Exception {
+  final int status;
+  const ServiceFailure(this.status);
+  String get message => switch (status) {
+    401 => 'Session expired (401). Sign in again.',
+    403 => 'Access denied (403). Check the app address.',
+    429 => 'Service limit reached (429). Try later.',
+    502 => 'Course processing failed (502). Try later.',
+    504 => 'Server timed out (504). Try later.',
+    _ => 'Course request failed ($status). Try later.',
+  };
+}
+
 Future<dynamic> ask(String mode, String text, String lang) =>
     requestValue(mode, {'text': text, 'lang': lang});
 Future<dynamic> requestValue(String mode, Map<String, dynamic> payload) async {
@@ -69,7 +83,7 @@ Future<dynamic> requestValue(String mode, Map<String, dynamic> payload) async {
       .timeout(const Duration(seconds: 125));
   if (r.statusCode == 402) throw MonthlyLimit();
   if (r.statusCode == 422) throw const FormatException('Safety check');
-  if (r.statusCode != 200) throw Exception('Service unavailable');
+  if (r.statusCode != 200) throw ServiceFailure(r.statusCode);
   return jsonDecode(utf8.decode(r.bodyBytes))['value'];
 }
 
@@ -383,7 +397,13 @@ class _HomeState extends State<Home> {
               ? 'Monthly limit reached. Check Premium or try next month.'
               : e is FormatException
               ? 'Choose a safe learning topic.'
-              : 'Course unavailable. Try again later.',
+              : e is ServiceFailure
+              ? e.message
+              : e is TimeoutException
+              ? 'Course request timed out after 125 seconds.'
+              : e is http.ClientException
+              ? 'Could not reach the course service.'
+              : 'Could not open or save this course.',
         );
       }
     } finally {
