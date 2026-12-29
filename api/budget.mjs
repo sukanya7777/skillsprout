@@ -11,7 +11,7 @@ export async function reserve(action){
  if(!pool)return true
  await ready()
  // Aggregate only. No user identifiers, goals or prompts are written here.
- const cost=action==='course'?5:action==='listen'?2:3
+ const cost=action==='translate'?8:action==='course'?5:action==='listen'?2:3
  const result=await pool.query(`INSERT INTO usage_daily AS d VALUES(CURRENT_DATE,$1)
  ON CONFLICT(day) DO UPDATE SET units=d.units+EXCLUDED.units
  WHERE d.units+EXCLUDED.units<=200 RETURNING units`,[cost])

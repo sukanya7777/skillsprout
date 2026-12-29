@@ -1,3 +1,4 @@
+import {validAudio,validPair,translate,transcribe} from './language.mjs'
 import {reviewAccess} from './review-login.mjs'
 import {sandboxFor,isReviewer,enabledFor,billingId,limits,premium} from './premium.mjs'
 import {ready,reserve,claim,eraseUsage} from './budget.mjs'
@@ -107,15 +108,31 @@ export const server=createServer(async(req,res)=>{
    try{
      let input=''
      req.setEncoding('utf8')
-     for await(const chunk of req){input+=chunk;if(input.length>6000)return fail(413)}
+     for await(const chunk of req){input+=chunk;if(input.length>(path==='/api/transcribe'?641000:path==='/api/translate'?15000:6000))return fail(413)}
      const payload=JSON.parse(input)
      if(reporting){reports.add(identity,payload);return res.end('{"received":true}')}
      const action=path.slice(5)
-     if(!['tutor','feedback','listen','course'].includes(action)||typeof payload.text!=='string'||payload.text.length>1800||!payload.text.trim()||!Object.hasOwn(languages,payload.lang))return fail(400)
+     if(action==='transcribe'){
+       if(!validAudio(payload?.audio))return fail(400)
+     }else if(action==='translate'){
+       if(!validPair(payload?.from,payload?.to)||input.length>15000)return fail(400)
+       try{validate(payload.rows)}catch{return fail(400)}
+     }else if(!['tutor','feedback','listen','course'].includes(action)||typeof payload.text!=='string'||payload.text.length>1800||!payload.text.trim()||!Object.hasOwn(languages,payload.lang))return fail(400)
      const release=await claim(id,action,reviewer,sandbox)
      if(!release)return fail(402)
      try{
      if(!await reserve(action)){await release();return fail(429)}
+     if(action==='transcribe'){
+       const value=await transcribe(payload.audio)
+       await screen(value)
+       return res.end(JSON.stringify({value}))
+     }
+     if(action==='translate'){
+       await screen(JSON.stringify(payload.rows))
+       const value=validate(await translate(payload.rows,payload.from,payload.to))
+       await screen(JSON.stringify(value))
+       return res.end(JSON.stringify({value}))
+     }
      await screen(payload.text)
      const answer=await service(action,payload)
      if(action!=='listen')await screen(JSON.stringify(answer.value))

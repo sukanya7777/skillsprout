@@ -72,6 +72,9 @@ void main() {
             await tap('Add to Learn');
           } else {
             await tap('Create');
+            await tap('Speak your goal');
+            expect(find.text('Start recording'), findsOneWidget);
+            await tap('Cancel');
             await t.enterText(
               find.byType(TextField).first,
               'Phone photography',
@@ -125,9 +128,38 @@ void main() {
           }
           await open();
           expect(find.text('See project'), findsWidgets);
+          if (endpoint.isNotEmpty) {
+            await tap('Translate course');
+            await tap(langs['te']!);
+            expect(find.text('తెలుగు Find the light'), findsOneWidget);
+            await open();
+            expect(find.text('తెలుగు Find the light'), findsOneWidget);
+            await tap('Translate course');
+            await tap('English (original)');
+            expect(find.text('Find the light'), findsOneWidget);
+            await tap('See project');
+            for (final n in notes) {
+              expect(find.text(n), findsWidgets);
+            }
+          }
         },
         () => MockClient((request) async {
           final payload = jsonDecode(request.body);
+          if (request.url.path == '/api/translate') {
+            expect(payload.keys, unorderedEquals(['rows', 'from', 'to']));
+            expect(payload['to'], 'te');
+            return http.Response.bytes(
+              utf8.encode(
+                jsonEncode({
+                  'value': [
+                    for (final row in rows)
+                      ['తెలుగు ${row[0]}', ...row.skip(1)],
+                  ],
+                }),
+              ),
+              200,
+            );
+          }
           expect(payload['lang'], 'en');
           final value = switch (request.url.path) {
             '/api/course' => rows,

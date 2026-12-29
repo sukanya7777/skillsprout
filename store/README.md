@@ -46,7 +46,7 @@ Verify each item against SDK disclosures, Sarvam terms, hosting logs and the act
 | Google user ID, email, name and profile image if supplied | Authentication and account management. Token verified on the backend. ID scopes local storage. Verified email and subject are hashed for report handling. |
 | Goals, lesson text, language, questions, drafts and other user-generated content | Optional learning features, moderation and speech synthesis. Processed through the backend and Sarvam. Confirm whether provider use qualifies for the service-provider exception before selecting sharing answers. |
 | Reports and support messages | Optional safety and support. Excerpts and pseudonymous identifiers are stored privately. Email correspondence includes sender details. |
-| Local answers, preferences, downloaded speech | Stored on device. Drafts or excerpts leave it when submitted to AI or reported. The app does not record microphone audio. |
+| Local answers, preferences, downloaded speech | Stored on device. Drafts or excerpts leave it when submitted to AI or reported. Optional course translation sends lesson text to Sarvam. |
 | Device identifiers, diagnostics and network metadata | Inspect Google SDKs, server logs and providers for collection, retention and purposes. Verify encryption in transit for every service. |
 
 ## Operations
@@ -66,3 +66,7 @@ For changed or unverified addresses, use the authenticated Garden action to matc
 ## Official review references
 
 [App content](https://support.google.com/googleplay/android-developer/answer/9859455) · [Reviewer access](https://support.google.com/googleplay/android-developer/answer/15748846) · [User data](https://support.google.com/googleplay/android-developer/answer/10144311) · [AI content](https://support.google.com/googleplay/android-developer/answer/13985936) · [16 KB support](https://developer.android.com/guide/practices/page-sizes)
+
+## Voice input before rollout
+
+Review the Play Data safety audio declaration for optional user voice recordings sent to Sarvam for transcription. Confirm provider retention and processing terms before declaring ephemeral processing. Microphone access is optional and requested after the in-app notice.

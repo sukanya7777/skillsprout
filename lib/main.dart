@@ -1,3 +1,4 @@
+import 'voice_goal.dart';
 import 'premium.dart';
 import 'policies.dart';
 import 'dart:convert';
@@ -56,14 +57,16 @@ Future<void> accountRequest(String path, Map<String, String> payload) async {
   }
 }
 
-Future<dynamic> ask(String mode, String text, String lang) async {
+Future<dynamic> ask(String mode, String text, String lang) =>
+    requestValue(mode, {'text': text, 'lang': lang});
+Future<dynamic> requestValue(String mode, Map<String, dynamic> payload) async {
   final r = await http
       .post(
         Uri.parse('$endpoint/api/$mode'),
         headers: authHeaders,
-        body: jsonEncode({'text': text, 'lang': lang}),
+        body: jsonEncode(payload),
       )
-      .timeout(const Duration(seconds: 92));
+      .timeout(const Duration(seconds: 125));
   if (r.statusCode == 402) throw MonthlyLimit();
   if (r.statusCode == 422) throw const FormatException('Safety check');
   if (r.statusCode != 200) throw Exception('Service unavailable');
@@ -163,19 +166,49 @@ void toast(BuildContext c, String s) => ScaffoldMessenger.of(c)
   ..showSnackBar(SnackBar(content: Text(s)));
 
 class Course {
-  final String name, lang;
-  final List rows;
+  final String name, source;
+  final List original;
   final Map<String, dynamic> notes;
-  Course(this.name, this.lang, this.rows, this.notes);
-  factory Course.read(Map data) =>
-      Course(data['name'], data['lang'], data['rows'], data['notes']);
+  final versions = <String, List>{};
+  late String lang = source;
+  List get rows => versions[lang] ?? original;
+  Course(this.name, this.source, this.original, this.notes);
+  factory Course.read(Map data) {
+    final course = Course(
+      data['name'],
+      data['lang'],
+      data['rows'],
+      data['notes'],
+    );
+    course.versions.addAll(Map<String, List>.from(data['versions'] ?? {}));
+    if (course.versions.containsKey(data['active'])) {
+      course.lang = data['active'];
+    }
+    return course;
+  }
   Map<String, dynamic> toJson() => {
     'name': name,
-    'lang': lang,
-    'rows': rows,
+    'lang': source,
+    'rows': original,
     'notes': notes,
+    'versions': versions,
+    'active': lang,
   };
 }
+
+const mayuraLanguages = [
+  'en',
+  'hi',
+  'te',
+  'ta',
+  'bn',
+  'gu',
+  'kn',
+  'ml',
+  'mr',
+  'pa',
+  'od',
+];
 
 class Home extends StatefulWidget {
   const Home({super.key, required this.account, required this.logout});
@@ -236,6 +269,80 @@ class _HomeState extends State<Home> {
   void dispose() {
     goal.dispose();
     super.dispose();
+  }
+
+  Course? translating;
+  bool transcribing = false;
+  Future<void> speak() async {
+    final audio = await showDialog<Uint8List>(
+      context: context,
+      builder: (_) => const VoiceGoal(),
+    );
+    if (audio == null || !mounted) return;
+    setState(() => transcribing = true);
+    try {
+      final text = await requestValue('transcribe', {
+        'audio': base64Encode(audio),
+      });
+      if (!mounted) return;
+      if (text is! String || text.trim().isEmpty || text.length > 200) {
+        throw Exception();
+      }
+      goal.text = text;
+      toast(context, 'Check the transcript before generating your course.');
+    } catch (e) {
+      if (mounted) {
+        toast(
+          context,
+          e is MonthlyLimit
+              ? 'Monthly voice limit reached. Type your goal instead.'
+              : 'Could not transcribe. Try a shorter recording or type your goal.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => transcribing = false);
+    }
+  }
+
+  Future<void> switchCourse(Course c, String target) async {
+    if (translating != null || target == c.lang) return;
+    setState(() => translating = c);
+    try {
+      if (target != c.source && !c.versions.containsKey(target)) {
+        final result = await requestValue('translate', {
+          'rows': c.original,
+          'from': c.source,
+          'to': target,
+        });
+        if (!mounted || !courses.contains(c)) return;
+        if (result is! List || result.length != 7) throw Exception();
+        for (int i = 0; i < 7; i++) {
+          final row = result[i];
+          if (row is! List || row.length != 9 || row[6] != c.original[i][6]) {
+            throw Exception();
+          }
+          for (int j = 0; j < 9; j++) {
+            if (j != 6 && (row[j] is! String || row[j].trim().isEmpty)) {
+              throw Exception();
+            }
+          }
+        }
+        c.versions[target] = result;
+      }
+      c.lang = target;
+      await save();
+    } catch (e) {
+      if (mounted) {
+        toast(
+          context,
+          e is MonthlyLimit
+              ? 'Monthly translation limit reached.'
+              : 'Translation unavailable. Your original lessons are still here.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => translating = null);
+    }
   }
 
   Future<void> create() async {
@@ -341,6 +448,53 @@ class _HomeState extends State<Home> {
                   : tr('Continue learning|आगे बढ़ें|కొనసాగించండి'),
             ),
           ),
+          if (endpoint.isNotEmpty &&
+              c.notes != notes &&
+              mayuraLanguages.contains(c.source)) ...[
+            if (translating == c) ...[
+              gap(),
+              const LinearProgressIndicator(),
+              const Text('Translating seven lessons…'),
+            ] else
+              PopupMenuButton<String>(
+                enabled: translating == null,
+                tooltip: 'Translate course',
+                onSelected: (target) => switchCourse(c, target),
+                itemBuilder: (_) => [
+                  const PopupMenuItem<String>(
+                    enabled: false,
+                    height: 64,
+                    child: Text(
+                      'Sarvam translates lessons only. Your notes stay in their original language.',
+                    ),
+                  ),
+                  for (final code in mayuraLanguages)
+                    if (code != c.lang &&
+                        (c.source == 'en' || code == 'en' || code == c.source))
+                      PopupMenuItem(
+                        value: code,
+                        child: Text(
+                          '${langs[code]}${code == c.source
+                              ? " (original)"
+                              : c.versions.containsKey(code)
+                              ? " (saved)"
+                              : ""}',
+                        ),
+                      ),
+                ],
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.translate, size: 20),
+                      SizedBox(width: 8),
+                      Text('Translate course'),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ], color: c.notes == notes ? mango : const Color(0xffdcd1ff)),
         gap(22),
         title(tr('Your roadmap|आपकी राह|మీ పాఠాలు'), 21),
@@ -438,20 +592,26 @@ class _HomeState extends State<Home> {
     gap(),
     TextField(
       controller: goal,
-      enabled: !busy,
+      enabled: !busy && !transcribing,
       maxLength: 200,
       maxLines: 3,
       decoration: const InputDecoration(
         hintText: 'I want to photograph my handmade jewellery with my phone…',
       ),
     ),
+    if (kIsWeb || android)
+      OutlinedButton.icon(
+        onPressed: busy || transcribing ? null : speak,
+        icon: const Icon(Icons.mic_none),
+        label: Text(transcribing ? 'Transcribing…' : 'Speak your goal'),
+      ),
     Wrap(
       spacing: 6,
       children: [
         for (final s in ['Make a kolam', 'Price a kurta', 'Pitch my startup'])
           ActionChip(
             label: Text(s),
-            onPressed: busy ? null : () => goal.text = s,
+            onPressed: busy || transcribing ? null : () => goal.text = s,
           ),
       ],
     ),
@@ -482,7 +642,7 @@ class _HomeState extends State<Home> {
       ),
       gap(),
       FilledButton(
-        onPressed: busy ? null : create,
+        onPressed: busy || transcribing ? null : create,
         child: Text(busy ? 'Growing your course…' : 'Generate my course'),
       ),
       if (busy) const LinearProgressIndicator(),

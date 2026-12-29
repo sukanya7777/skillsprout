@@ -174,7 +174,7 @@ class _PremiumPageState extends State<PremiumPage> {
                       Text(
                         cap == null
                             ? 'All lesson languages stay free.'
-                            : 'Each month • ${cap["course"]} courses, ${cap["tutor"]} tutor replies, ${cap["listen"]} narrations and ${cap["feedback"]} feedback requests. All lesson languages stay free.',
+                            : 'Each month • ${cap["course"]} courses, ${cap["tutor"]} tutor replies, ${cap["listen"]} narrations and ${cap["feedback"]} feedback requests.${cap["transcribe"] == null ? "" : " Also includes ${cap['transcribe']} voice goals and ${cap['translate']} course translations."} All lesson languages stay free.',
                         style: const TextStyle(
                           color: Colors.white,
                           height: 1.5,

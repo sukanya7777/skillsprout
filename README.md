@@ -33,6 +33,16 @@ The film combines a course creation recording with captures from the Flutter pra
 
 Progress stays on this device, separated by account. Copy your project before clearing app data. The standalone practice test uses **Explore** in place of **Create**.
 
+## Speak a goal or change lesson language
+
+In **Create → Speak your goal**, start recording, speak for up to 15 seconds and stop. Choose **Transcribe** to send the audio to Saaras v4. Check the editable text, select the lesson language and generate a course. Cancel discards audio. Typing works without microphone permission.
+
+In **Learn → Translate course**, choose a language for a saved custom course. Mayura v1 translates the seven lessons, choices, explanations and assignments. The original goal remains the course title. Answers and progress belong to the same project across languages. Notes stay as written and are excluded from translation. Switch back with **English (original)** or the corresponding source language.
+
+English courses support Hindi, Telugu, Tamil, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi and Odia. Courses in these ten languages can be translated to English. The built-in starter uses its own English, Hindi and Telugu versions.
+
+The authenticated routes are `/api/transcribe` and `/api/translate`. Deploy the API and Nginx changes with the client. With account limits enabled, Free includes 10 voice transcriptions and 3 course translations per month. Premium includes 100 and 30 respectively. Reopening a saved language uses no requests.
+
 ## Where Sarvam fits
 
 - **Sarvam-105B** turns the goal, experience level and lesson language into seven structured challenges. The server checks the lesson count, answer options and correct indices.

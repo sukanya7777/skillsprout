@@ -1,8 +1,8 @@
 import {createHmac} from 'node:crypto'
 
 export const limits = {
-  free: {course:3,tutor:10,listen:10,feedback:5},
-  premium: {course:30,tutor:100,listen:100,feedback:50}
+  free: {transcribe:10,translate:3,course:3,tutor:10,listen:10,feedback:5},
+  premium: {transcribe:100,translate:30,course:30,tutor:100,listen:100,feedback:50}
 }
 export function isReviewer(identity) {
   const hash=process.env.REVIEWER_HASH

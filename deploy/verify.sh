@@ -17,7 +17,7 @@ for page in privacy terms delete-account; do
  check "$site/$page" 'Cherugondi Technologies Private Limited'
  check "$site/$page.html" 'teamintuition77@gmail.com'
 done
-for route in session premium course report delete-account; do
+for route in session premium transcribe translate course report delete-account; do
  [[ $(curl "${connect[@]}" -sS --max-time 12 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' "https://api.$site/api/$route") == 401 ]]
 done
 echo 'Protected routes rejected unauthenticated requests'

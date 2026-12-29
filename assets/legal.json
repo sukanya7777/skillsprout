@@ -1,7 +1,7 @@
 {
   "operator": "Cherugondi Technologies Private Limited",
   "email": "teamintuition77@gmail.com",
-  "updated": "27 December 2026",
+  "updated": "29 December 2026",
   "pages": {
     "privacy": {
       "title": "Privacy Policy",
@@ -20,7 +20,7 @@
         ],
         [
           "AI lessons and audio",
-          "When you use an AI feature, SkillSprout sends the relevant goal, level, language, lesson, question or draft to our server and Sarvam AI to check safety and generate a course, answer, feedback or speech. Our server processes these requests in memory. We do not send your Google token to Sarvam. Android temporarily caches audio for playback. Avoid personal or confidential details."
+          "When you use an AI feature, SkillSprout sends the relevant goal, level, language, lesson, question or draft to our server and Sarvam AI to check safety and generate a course, answer, feedback or speech. Our server processes these requests in memory. We do not send your Google token to Sarvam. Android temporarily caches audio for playback. Voice goals are optional. With microphone permission, record up to 15 seconds. Choosing Transcribe sends that recording through our server to Sarvam for speech recognition. SkillSprout does not save the recording. Course translation sends the original lesson content and language choices to Sarvam through our server. Project notes are excluded. Saved translations stay on your device. Avoid personal or confidential details."
         ],
         [
           "Premium and purchases",
