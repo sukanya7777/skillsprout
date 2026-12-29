@@ -987,6 +987,8 @@ class _LessonState extends State<Lesson> {
   String result = '';
   bool busy = false;
   double qty = 20, price = 90;
+  String local(String english, String telugu) =>
+      c.lang == 'te' ? telugu : english;
   String t(String s) =>
       s.split('|')[c.lang == 'hi'
           ? 1
@@ -1003,7 +1005,7 @@ class _LessonState extends State<Lesson> {
 
   Future<void> model(String action, String input) async {
     if (input.trim().isEmpty) {
-      toast(context, 'Write something first.');
+      toast(context, local('Write something first.', 'ముందుగా ఏదైనా రాయండి.'));
       return;
     }
     setState(() {
@@ -1020,10 +1022,19 @@ class _LessonState extends State<Lesson> {
       }
     } catch (e) {
       result = e is MonthlyLimit
-          ? 'Monthly limit reached. Check Premium or try next month.'
+          ? local(
+              'Monthly limit reached. Check Premium or try next month.',
+              'ఈ నెల పరిమితి పూర్తయింది. ప్రీమియం చూడండి లేదా వచ్చే నెలలో మళ్లీ ప్రయత్నించండి.',
+            )
           : e is FormatException
-          ? 'Try a different, safe learning question.'
-          : 'Could not connect. Your work is still here.';
+          ? local(
+              'Try a different, safe learning question.',
+              'నేర్చుకోవడానికి అనువైన మరో ప్రశ్న అడగండి.',
+            )
+          : local(
+              'Could not connect. Your work is still here.',
+              'కనెక్షన్ కుదరలేదు. మీరు రాసింది ఇక్కడే ఉంది.',
+            );
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -1035,12 +1046,17 @@ class _LessonState extends State<Lesson> {
     final reason = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Report AI content'),
+        title: Text(
+          local('Report AI content', 'ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి'),
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Select a reason to send this excerpt to SkillSprout for review. It may include personal details.\n\n$excerpt',
+              local(
+                'Select a reason to send this excerpt to SkillSprout for review. It may include personal details.\n\n$excerpt',
+                'కింది భాగాన్ని సమీక్ష కోసం స్కిల్‌స్ప్రౌట్‌కు పంపడానికి కారణం ఎంచుకోండి. ఇందులో వ్యక్తిగత వివరాలు ఉండవచ్చు.\n\n$excerpt',
+              ),
             ),
           ),
           for (final label in [
@@ -1051,11 +1067,22 @@ class _LessonState extends State<Lesson> {
           ])
             SimpleDialogOption(
               onPressed: () => Navigator.pop(ctx, label),
-              child: Text(label),
+              child: Text(
+                c.lang == 'te'
+                    ? const {
+                        'Unsafe or offensive':
+                            'హానికరమైన లేదా అభ్యంతరకరమైన విషయం',
+                        'Incorrect or misleading':
+                            'తప్పు లేదా తప్పుదారి పట్టించే సమాచారం',
+                        'Privacy concern': 'గోప్యతకు సంబంధించిన సమస్య',
+                        'Other': 'ఇతర కారణం',
+                      }[label]!
+                    : label,
+              ),
             ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(local('Cancel', 'రద్దు చేయండి')),
           ),
         ],
       ),
@@ -1064,9 +1091,25 @@ class _LessonState extends State<Lesson> {
     setState(() => busy = true);
     try {
       await accountRequest('report', {'reason': reason, 'excerpt': excerpt});
-      if (mounted) toast(context, 'Report sent to SkillSprout.');
+      if (mounted) {
+        toast(
+          context,
+          local(
+            'Report sent to SkillSprout.',
+            'మీ ఫిర్యాదు స్కిల్‌స్ప్రౌట్‌కు పంపాం.',
+          ),
+        );
+      }
     } catch (_) {
-      if (mounted) toast(context, 'Could not send your report. Please retry.');
+      if (mounted) {
+        toast(
+          context,
+          local(
+            'Could not send your report. Please retry.',
+            'ఫిర్యాదు పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -1088,7 +1131,13 @@ class _LessonState extends State<Lesson> {
     } catch (_) {
       if (mounted) {
         setState(() => busy = false);
-        toast(context, 'Could not save. Try again.');
+        toast(
+          context,
+          local(
+            'Could not save. Try again.',
+            'సేవ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
+          ),
+        );
       }
     }
   }
@@ -1100,7 +1149,10 @@ class _LessonState extends State<Lesson> {
       actions: [
         if (endpoint.isNotEmpty)
           IconButton(
-            tooltip: 'Report AI content',
+            tooltip: local(
+              'Report AI content',
+              'ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి',
+            ),
             onPressed: busy ? null : report,
             icon: const Icon(Icons.flag_outlined),
           ),
@@ -1228,17 +1280,23 @@ class _LessonState extends State<Lesson> {
         ],
         if (endpoint.isNotEmpty) ...[
           box([
-            title('Ask Sprout', 20),
+            title(local('Ask Sprout', 'స్ప్రౌట్‌ని అడగండి'), 20),
             gap(),
             body(
-              'Only what you submit for tutoring or feedback goes to Sarvam. Avoid personal details.',
+              local(
+                'Only what you submit for tutoring or feedback goes to Sarvam. Avoid personal details.',
+                'సహాయం కోసం మీరు పంపే ప్రశ్న లేదా జవాబుతో పాటు సంబంధిత పాఠ్యాంశం మాత్రమే సర్వమ్‌కు వెళ్తుంది. వ్యక్తిగత వివరాలు రాయొద్దు.',
+              ),
             ),
             gap(),
             TextField(
               controller: question,
               maxLength: 350,
-              decoration: const InputDecoration(
-                hintText: 'Ask about this lesson',
+              decoration: InputDecoration(
+                hintText: local(
+                  'Ask about this lesson',
+                  'ఈ పాఠం గురించి మీ ప్రశ్న రాయండి',
+                ),
               ),
             ),
             OutlinedButton(
@@ -1248,7 +1306,7 @@ class _LessonState extends State<Lesson> {
                       'tutor',
                       '${row[0]}: ${row[1]}\n${question.text}',
                     ),
-              child: const Text('Ask tutor'),
+              child: Text(local('Ask tutor', 'గురువును అడగండి')),
             ),
             if (note.text.isNotEmpty || choice == row[6])
               TextButton(
@@ -1258,17 +1316,27 @@ class _LessonState extends State<Lesson> {
                         if (note.text.trim().isNotEmpty) {
                           model('feedback', '${row[8]}\n${note.text}');
                         } else {
-                          toast(context, 'Add your answer first.');
+                          toast(
+                            context,
+                            local(
+                              'Add your answer first.',
+                              'ముందుగా మీ జవాబు రాయండి.',
+                            ),
+                          );
                         }
                       },
-                child: const Text('Review my draft'),
+                child: Text(
+                  local('Review my draft', 'నా ముసాయిదాను సమీక్షించండి'),
+                ),
               ),
             if (busy) const LinearProgressIndicator(),
             if (result.isNotEmpty) body(result),
             TextButton.icon(
               onPressed: busy ? null : report,
               icon: const Icon(Icons.flag_outlined),
-              label: const Text('Report AI content'),
+              label: Text(
+                local('Report AI content', 'ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి'),
+              ),
             ),
           ], color: mint),
         ],

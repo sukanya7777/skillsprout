@@ -48,6 +48,19 @@ void main() {
             'en': 'Start lesson 1',
           }[l]!,
         );
+        if (l == 'te' && endpoint.isNotEmpty) {
+          for (final label in [
+            'స్ప్రౌట్‌ని అడగండి',
+            'ఈ పాఠం గురించి మీ ప్రశ్న రాయండి',
+            'గురువును అడగండి',
+            'ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి',
+          ]) {
+            expect(find.text(label), findsWidgets);
+          }
+          await tap('ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి');
+          expect(find.text('గోప్యతకు సంబంధించిన సమస్య'), findsOneWidget);
+          await tap('రద్దు చేయండి');
+        }
         expect(
           find.text(
             {
