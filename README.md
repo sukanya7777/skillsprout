@@ -1,6 +1,6 @@
 # SkillSprout · Learn any skill, one project at a time
 
-[Try SkillSprout](https://app.cherugonditech.site/) · [Watch the 60-second demo](https://github.com/sukanya7777/skillsprout/blob/main/docs/SkillSprout-60s.mp4) · [Read the completed shoot plan](docs/shoot-plan.txt)
+[Try SkillSprout](https://app.cherugonditech.site/) · [Download the 1:54 submission demo (MP4)](https://raw.githubusercontent.com/sukanya7777/skillsprout/main/docs/SkillSprout-Demo.mp4) · [Read the completed shoot plan](docs/shoot-plan.txt)
 
 “I want to learn photography” is a good New Year’s resolution. “Tomorrow I’ll take three clear photos of a maker’s bangles using my phone and a window” gives you somewhere to start.
 
@@ -8,7 +8,11 @@ SkillSprout helps adults turn a goal into seven short lessons in a language they
 
 Built for the **Learn a New Skill** track of the Sarvam hackathon by Cherugondi Technologies Private Limited.
 
-## Watch a minute of learning
+## Submission demo
+
+The first 14 seconds introduce the learner’s problem and voice input. At 0:14, watch a Python course take shape. At 0:39, compare a starter lesson in Telugu, Hindi and English. At 0:57, follow a learner through a photography project and see the finished shoot plan. The demo uses earlier app footage. Voice recognition and saved-course translation are described in the captions.
+
+## Original 60-second cut
 
 | Time | What happens |
 | --- | --- |
