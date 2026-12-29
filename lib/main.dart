@@ -293,11 +293,15 @@ class _HomeState extends State<Home> {
 
   Course? translating;
   bool transcribing = false;
-  String ui(String en, String te) => lang == 2 ? te : en;
+  String ui(String en, String te, String hi) => lang == 1
+      ? hi
+      : lang == 2
+      ? te
+      : en;
   Future<void> speak() async {
     final audio = await showDialog<Uint8List>(
       context: context,
-      builder: (_) => VoiceGoal(telugu: lang == 2),
+      builder: (_) => VoiceGoal(languageIndex: lang),
     );
     if (audio == null || !mounted) return;
     setState(() => transcribing = true);
@@ -315,6 +319,7 @@ class _HomeState extends State<Home> {
         ui(
           'Check the transcript before generating your course.',
           'కోర్సు రూపొందించే ముందు మీ మాటలు సరిగ్గా రికార్డయ్యాయో చూడండి.',
+          'कोर्स बनाने से पहले जाँच लें कि आपकी बात सही लिखी गई है।',
         ),
       );
     } catch (e) {
@@ -325,10 +330,12 @@ class _HomeState extends State<Home> {
               ? ui(
                   'Monthly voice limit reached. Type your goal instead.',
                   'ఈ నెల వాయిస్ పరిమితి పూర్తయింది. మీ లక్ష్యాన్ని టైప్ చేయండి.',
+                  'इस महीने की आवाज़ की सीमा पूरी हो गई है। अपना लक्ष्य टाइप करें।',
                 )
               : ui(
                   'Could not transcribe. Try a shorter recording or type your goal.',
                   'మాటలను వచనంగా మార్చలేకపోయాం. తక్కువ సమయం మాట్లాడండి లేదా టైప్ చేయండి.',
+                  'आवाज़ को टेक्स्ट में नहीं बदल सके। छोटी रिकॉर्डिंग करें या अपना लक्ष्य लिखें।',
                 ),
         );
       }
@@ -385,6 +392,7 @@ class _HomeState extends State<Home> {
         ui(
           'Enter a topic to practise.',
           'మీరు నేర్చుకోవాలనుకున్న విషయం రాయండి.',
+          'वह विषय लिखें जिसका आप अभ्यास करना चाहते हैं।',
         ),
       );
       return;
@@ -416,27 +424,36 @@ class _HomeState extends State<Home> {
               ? ui(
                   'Monthly limit reached. Check Premium or try next month.',
                   'ఈ నెల పరిమితి పూర్తయింది. ప్రీమియం చూడండి లేదా వచ్చే నెలలో మళ్లీ ప్రయత్నించండి.',
+                  'इस महीने की सीमा पूरी हो गई है। प्रीमियम देखें या अगले महीने फिर कोशिश करें।',
                 )
               : e is FormatException
               ? ui(
                   'Choose a safe learning topic.',
                   'నేర్చుకోవడానికి అనువైన విషయం ఎంచుకోండి.',
+                  'सीखने के लिए कोई सुरक्षित विषय चुनें।',
                 )
               : e is ServiceFailure
-              ? ui(e.message, "కోర్సు అభ్యర్థన విఫలమైంది (${e.status}).")
+              ? ui(
+                  e.message,
+                  "కోర్సు అభ్యర్థన విఫలమైంది (${e.status}).",
+                  "कोर्स का अनुरोध विफल रहा (${e.status})।",
+                )
               : e is TimeoutException
               ? ui(
                   'Course request timed out after 125 seconds.',
                   'కోర్సు కోసం 125 సెకన్లు వేచి చూశాం. మళ్లీ ప్రయత్నించండి.',
+                  'कोर्स के लिए 125 सेकंड तक इंतज़ार किया। फिर कोशिश करें।',
                 )
               : e is http.ClientException
               ? ui(
                   'Could not reach the course service.',
                   'కోర్సు సేవకు కనెక్ట్ కాలేకపోయాం.',
+                  'कोर्स सेवा से संपर्क नहीं हो सका।',
                 )
               : ui(
                   'Could not open or save this course.',
                   'ఈ కోర్సును తెరవడం లేదా సేవ్ చేయడం కుదరలేదు.',
+                  'कोर्स खोल या सहेज नहीं सके।',
                 ),
         );
       }
@@ -470,7 +487,11 @@ class _HomeState extends State<Home> {
                           'BUSINESS  /  HYDERABAD|व्यवसाय  /  हैदराबाद|వ్యాపారం  /  హైదరాబాద్',
                         )
                       : c.name == studio
-                      ? ui('PHOTOGRAPHY  /  JAIPUR', 'ఫొటోగ్రఫీ / జైపూర్')
+                      ? ui(
+                          'PHOTOGRAPHY  /  JAIPUR',
+                          'ఫొటోగ్రఫీ / జైపూర్',
+                          'फ़ोटोग्राफ़ी / जयपुर',
+                        )
                       : 'AI COURSE  /  ${langs[c.lang]}',
                 ),
               ),
@@ -592,24 +613,35 @@ class _HomeState extends State<Home> {
 
   static const studio = 'Phone photography';
   Widget library() => page([
-    title(ui('Pick a project', 'ప్రాజెక్టును ఎంచుకోండి'), 32),
+    title(
+      ui('Pick a project', 'ప్రాజెక్టును ఎంచుకోండి', 'प्रोजेक्ट चुनें'),
+      32,
+    ),
     gap(),
     body(
       ui(
         'Seven short challenges. One project you can keep. These courses work without a Sarvam connection.',
         'ఏడు చిన్న సవాళ్లతో ఒక ప్రాజెక్టు పూర్తి చేయండి. ఈ కోర్సులకు సర్వమ్ కనెక్షన్ అవసరం లేదు.',
+        'सात छोटी चुनौतियाँ पूरी करके अपना प्रोजेक्ट बनाएँ। ये कोर्स सर्वम से जुड़े बिना भी चलते हैं।',
       ),
     ),
     gap(),
     box([
-      label(ui('PHOTOGRAPHY  /  JAIPUR', 'ఫొటోగ్రఫీ / జైపూర్')),
+      label(
+        ui(
+          'PHOTOGRAPHY  /  JAIPUR',
+          'ఫొటోగ్రఫీ / జైపూర్',
+          'फ़ोटोग्राफ़ी / जयपुर',
+        ),
+      ),
       gap(),
-      title(ui(studio, "ఫోన్‌తో ఫొటోగ్రఫీ"), 25),
+      title(ui(studio, "ఫోన్‌తో ఫొటోగ్రఫీ", "फ़ोन से फ़ोटोग्राफ़ी"), 25),
       gap(),
       body(
         ui(
           'Turn a sunny window and a sheet of paper into a jewellery studio. Build a shot list for a local maker. • English',
           'కిటికీ వెలుతురు, కాగితం సహాయంతో నగల ఫొటోలు తీయండి. స్థానిక కళాకారుడి కోసం తీయాల్సిన ఫొటోల జాబితా తయారు చేయండి. • ఆంగ్లం',
+          'खिड़की की रोशनी और कागज़ से गहनों की तस्वीरें लेने का स्टूडियो बनाएँ। स्थानीय कारीगर के लिए तस्वीरों की सूची तैयार करें। • अंग्रेज़ी',
         ),
       ),
       gap(),
@@ -633,8 +665,12 @@ class _HomeState extends State<Home> {
               },
         child: Text(
           courses.any((c) => c.name == studio)
-              ? ui('View course', 'కోర్సు చూడండి')
-              : ui('Add to Learn', 'నా పాఠాలకు జోడించండి'),
+              ? ui('View course', 'కోర్సు చూడండి', 'कोर्स देखें')
+              : ui(
+                  'Add to Learn',
+                  'నా పాఠాలకు జోడించండి',
+                  'मेरे पाठों में जोड़ें',
+                ),
         ),
       ),
     ], color: mint),
@@ -646,22 +682,33 @@ class _HomeState extends State<Home> {
         ui(
           'Plan a lunch service for an office in Madhapur. • English, हिन्दी, తెలుగు',
           'మాదాపూర్‌లోని ఆఫీసుకు భోజన సేవను ప్లాన్ చేయండి. • ఆంగ్లం, హిందీ, తెలుగు',
+          'माधापुर के एक दफ़्तर के लिए दोपहर के खाने की सेवा की योजना बनाएँ। • अंग्रेज़ी, हिन्दी, तेलुगु',
         ),
       ),
       gap(),
       OutlinedButton(
         onPressed: () => open(starter, notes.length % 7),
-        child: Text(ui('Open challenge', 'సవాలు ప్రారంభించండి')),
+        child: Text(
+          ui('Open challenge', 'సవాలు ప్రారంభించండి', 'चुनौती शुरू करें'),
+        ),
       ),
     ]),
   ]);
   Widget createPage() => page([
-    title(ui('What will you grow?', 'మీరు ఏం నేర్చుకోవాలనుకుంటున్నారు?'), 32),
+    title(
+      ui(
+        'What will you grow?',
+        'మీరు ఏం నేర్చుకోవాలనుకుంటున్నారు?',
+        'आप क्या सीखना चाहते हैं?',
+      ),
+      32,
+    ),
     gap(),
     body(
       ui(
         'Pick a goal. Sarvam will turn it into seven small lessons with a project you build along the way.',
         'మీ లక్ష్యాన్ని ఎంచుకోండి. సర్వమ్ దాన్ని ఏడు చిన్న పాఠాలుగా రూపొందిస్తుంది. ఒక్కో పాఠంతో మీ ప్రాజెక్టును పూర్తి చేయండి.',
+        'अपना लक्ष्य चुनें। सर्वम इसे सात छोटे पाठों में बाँटेगा। हर पाठ के साथ आप अपना प्रोजेक्ट बनाते जाएँगे।',
       ),
     ),
     gap(),
@@ -675,6 +722,7 @@ class _HomeState extends State<Home> {
         hintText: ui(
           'I want to photograph my handmade jewellery with my phone…',
           'నేను తయారు చేసిన నగలను ఫోన్‌తో ఫొటో తీయడం నేర్చుకోవాలి…',
+          'मुझे अपने बनाए गहनों की तस्वीरें फ़ोन से लेना सीखना है…',
         ),
       ),
     ),
@@ -684,17 +732,33 @@ class _HomeState extends State<Home> {
         icon: const Icon(Icons.mic_none),
         label: Text(
           transcribing
-              ? ui('Transcribing…', 'మాటలను వచనంగా మారుస్తున్నాం…')
-              : ui('Speak your goal', 'మీ లక్ష్యాన్ని చెప్పండి'),
+              ? ui(
+                  'Transcribing…',
+                  'మాటలను వచనంగా మారుస్తున్నాం…',
+                  'आवाज़ को टेक्स्ट में बदल रहे हैं…',
+                )
+              : ui(
+                  'Speak your goal',
+                  'మీ లక్ష్యాన్ని చెప్పండి',
+                  'अपना लक्ष्य बोलें',
+                ),
         ),
       ),
     Wrap(
       spacing: 6,
       children: [
         for (final s in [
-          ui('Make a kolam', 'ముగ్గు వేయడం'),
-          ui('Price a kurta', 'కుర్తాకు ధర నిర్ణయించడం'),
-          ui('Pitch my startup', 'నా స్టార్టప్‌ను పరిచయం చేయడం'),
+          ui('Make a kolam', 'ముగ్గు వేయడం', 'कोलम बनाना'),
+          ui(
+            'Price a kurta',
+            'కుర్తాకు ధర నిర్ణయించడం',
+            'कुर्ते की कीमत तय करना',
+          ),
+          ui(
+            'Pitch my startup',
+            'నా స్టార్టప్‌ను పరిచయం చేయడం',
+            'अपना स्टार्टअप पेश करना',
+          ),
         ])
           ActionChip(
             label: Text(s),
@@ -709,7 +773,7 @@ class _HomeState extends State<Home> {
       key: ValueKey('lesson-language-$language'),
       initialValue: language,
       decoration: InputDecoration(
-        labelText: ui('Lesson language', 'పాఠాల భాష'),
+        labelText: ui('Lesson language', 'పాఠాల భాష', 'पाठों की भाषा'),
       ),
       items: [
         for (final e in langs.entries)
@@ -722,7 +786,9 @@ class _HomeState extends State<Home> {
     gap(),
     DropdownButtonFormField<String>(
       initialValue: level,
-      decoration: InputDecoration(labelText: ui('Experience', 'అనుభవం')),
+      decoration: InputDecoration(
+        labelText: ui('Experience', 'అనుభవం', 'अनुभव'),
+      ),
       items: [
         for (final s in ['Beginner', 'Intermediate', 'Advanced'])
           DropdownMenuItem(
@@ -734,6 +800,11 @@ class _HomeState extends State<Home> {
                   'Beginner': 'ప్రారంభ స్థాయి',
                   'Intermediate': 'మధ్యస్థ స్థాయి',
                   'Advanced': 'ఉన్నత స్థాయి',
+                }[s]!,
+                const {
+                  'Beginner': 'शुरुआती',
+                  'Intermediate': 'मध्यम',
+                  'Advanced': 'उन्नत',
                 }[s]!,
               ),
             ),
@@ -747,6 +818,7 @@ class _HomeState extends State<Home> {
         ui(
           'Your topic and level go to Sarvam. Leave out personal information. AI lessons can contain mistakes.',
           'మీరు ఎంచుకున్న విషయం, అనుభవ స్థాయి సర్వమ్‌కు వెళ్తాయి. వ్యక్తిగత వివరాలు రాయొద్దు. ఏఐ పాఠాల్లో తప్పులు ఉండవచ్చు.',
+          'आपका विषय और अनुभव का स्तर सर्वम को भेजा जाता है। निजी जानकारी न दें। एआई से बने पाठों में गलतियाँ हो सकती हैं।',
         ),
       ),
       gap(),
@@ -754,10 +826,15 @@ class _HomeState extends State<Home> {
         onPressed: busy || transcribing ? null : create,
         child: Text(
           busy
-              ? ui('Growing your course…', 'మీ కోర్సును రూపొందిస్తున్నాం…')
+              ? ui(
+                  'Growing your course…',
+                  'మీ కోర్సును రూపొందిస్తున్నాం…',
+                  'आपका कोर्स बन रहा है…',
+                )
               : ui(
                   'Generate my course in ${langs[language]}',
                   'కోర్సు రూపొందించండి • ${langs[language]}',
+                  'मेरा कोर्स बनाएँ • ${langs[language]}',
                 ),
         ),
       ),
@@ -765,18 +842,19 @@ class _HomeState extends State<Home> {
     ],
   ]);
   Widget garden() => page([
-    title(ui('My skill garden', 'నా నైపుణ్యాల తోట'), 32),
+    title(ui('My skill garden', 'నా నైపుణ్యాల తోట', 'मेरे हुनर का बगीचा'), 32),
     gap(),
     body(
       ui(
         'Every completed assignment grows your project. Your work stays on this device.',
         'మీరు పూర్తి చేసే ప్రతి పనితో మీ ప్రాజెక్టు ముందుకు సాగుతుంది. మీ పని ఈ పరికరంలోనే ఉంటుంది.',
+        'हर पूरा किया हुआ काम आपके प्रोजेक्ट को आगे बढ़ाता है। आपका काम इसी डिवाइस पर रहता है।',
       ),
     ),
     gap(),
     if (!busy)
       Policies(
-        telugu: lang == 2,
+        languageIndex: lang,
         delete: () async {
           await clearAccount(
             prefs,
@@ -791,6 +869,7 @@ class _HomeState extends State<Home> {
             ui(
               'SkillSprout account deleted on this device. Server reports removed.',
               'ఈ పరికరంలో స్కిల్‌స్ప్రౌట్ ఖాతా తొలగించాం. సర్వర్‌లోని ఫిర్యాదులు తొలగించాం.',
+              'इस डिवाइस से स्किलस्प्राउट खाता और सर्वर से रिपोर्ट हटा दी गई हैं।',
             ),
           );
           widget.logout();
@@ -801,19 +880,34 @@ class _HomeState extends State<Home> {
         ui(
           'Account actions will be available after course creation.',
           'కోర్సు రూపొందించిన తర్వాత ఖాతా ఎంపికలు అందుబాటులో ఉంటాయి.',
+          'कोर्स बनने के बाद खाते के विकल्प उपलब्ध होंगे।',
         ),
       ),
     TextButton.icon(
       icon: const Icon(Icons.privacy_tip_outlined),
-      label: Text(ui('Privacy & local data', 'గోప్యత, పరికరంలోని డేటా')),
+      label: Text(
+        ui(
+          'Privacy & local data',
+          'గోప్యత, పరికరంలోని డేటా',
+          'गोपनीयता और स्थानीय डेटा',
+        ),
+      ),
       onPressed: () async {
         final erase = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(ui('Privacy & local data', 'గోప్యత, పరికరంలోని డేటా')),
+            title: Text(
+              ui(
+                'Privacy & local data',
+                'గోప్యత, పరికరంలోని డేటా',
+                'गोपनीयता और स्थानीय डेटा',
+              ),
+            ),
             content: SingleChildScrollView(
               child: Text(
-                lang == 2
+                lang == 1
+                    ? 'स्किलस्प्राउट आपके कोर्स, भाषा और जवाब इसी डिवाइस पर सहेजता है। प्रोजेक्ट कॉपी करने पर उसका टेक्स्ट क्लिपबोर्ड पर जाता है। गूगल से साइन इन करना ज़रूरी है। हर खाते की प्रगति अलग रहती है। ${endpoint.isEmpty ? "इस संस्करण में एआई सेवा नहीं है।" : "एआई के लिए पाठ, लक्ष्य, सवाल या मसौदे हमारे सर्वर और सर्वम को भेजे जाते हैं। निजी जानकारी न दें।"} सहायता के लिए गोपनीयता नीति देखें। मिटाने पर यहाँ सहेजा गया सारा काम हमेशा के लिए हट जाएगा।'
+                    : lang == 2
                     ? 'మీ కోర్సులు, భాష, జవాబులు ఈ పరికరంలోనే ఉంటాయి. ప్రాజెక్టును కాపీ చేస్తే వచనం క్లిప్‌బోర్డ్‌లోకి వెళ్తుంది. గూగుల్‌తో సైన్ ఇన్ చేయాలి. ప్రతి ఖాతా పురోగతి వేరు. ${endpoint.isEmpty ? "ఈ వెర్షన్‌లో ఏఐ సేవ లేదు." : "ఏఐ సేవ కోసం పాఠాలు, లక్ష్యాలు, ప్రశ్నలు లేదా ముసాయిదాలు మా సర్వర్‌కు, సర్వమ్‌కు వెళ్తాయి. వ్యక్తిగత వివరాలు ఇవ్వొద్దు."} సహాయం కోసం గోప్యతా విధానం చూడండి. తొలగిస్తే ఇక్కడ సేవ్ చేసిన పని అంతా శాశ్వతంగా పోతుంది.'
                     : 'SkillSprout saves courses, language and answers on this device. Copy project puts text on your clipboard. Google sign-in is required. Local progress is separate for each Google account. ${endpoint.isEmpty ? 'This edition has no connected AI service.' : 'AI requests send lesson text, goals, questions or drafts to our server and Sarvam. Avoid personal details.'} See the Privacy Policy for support. Erasing deletes all saved work here permanently.',
               ),
@@ -821,12 +915,16 @@ class _HomeState extends State<Home> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: Text(ui('Close', 'మూసివేయండి')),
+                child: Text(ui('Close', 'మూసివేయండి', 'बंद करें')),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 child: Text(
-                  ui('Erase all progress', 'పురోగతి అంతా తొలగించండి'),
+                  ui(
+                    'Erase all progress',
+                    'పురోగతి అంతా తొలగించండి',
+                    'सारी प्रगति मिटाएँ',
+                  ),
                 ),
               ),
             ],
@@ -855,7 +953,9 @@ class _HomeState extends State<Home> {
             const SizedBox(width: 12),
             Expanded(
               child: title(
-                c.name == studio ? ui(studio, "ఫోన్‌తో ఫొటోగ్రఫీ") : c.name,
+                c.name == studio
+                    ? ui(studio, "ఫోన్‌తో ఫొటోగ్రఫీ", "फ़ोन से फ़ोटोग्राफ़ी")
+                    : c.name,
                 21,
               ),
             ),
@@ -864,16 +964,22 @@ class _HomeState extends State<Home> {
         gap(),
         label(
           '${c.notes.length} / 7   •   ${c.notes.isEmpty
-              ? ui("SEED", "విత్తనం")
+              ? ui("SEED", "విత్తనం", 'बीज')
               : c.notes.length == 7
-              ? ui("IN BLOOM", "వికసించింది")
-              : ui("GROWING", "పెరుగుతోంది")}',
+              ? ui("IN BLOOM", "వికసించింది", 'फूल खिल गए')
+              : ui("GROWING", "పెరుగుతోంది", 'बढ़ रहा है')}',
         ),
         gap(),
         if (c.notes.isEmpty)
           FilledButton(
             onPressed: () => open(c, 0),
-            child: Text(ui('Plant your first seed', 'మొదటి విత్తనం నాటండి')),
+            child: Text(
+              ui(
+                'Plant your first seed',
+                'మొదటి విత్తనం నాటండి',
+                'पहला बीज बोएँ',
+              ),
+            ),
           ),
         for (int i = 0; i < c.notes.length; i++) ...[
           title(c.rows[i][0], 17),
@@ -884,7 +990,13 @@ class _HomeState extends State<Home> {
         if (c.notes.isNotEmpty)
           OutlinedButton.icon(
             icon: const Icon(Icons.copy),
-            label: Text(ui('Copy project', 'ప్రాజెక్టును కాపీ చేయండి')),
+            label: Text(
+              ui(
+                'Copy project',
+                'ప్రాజెక్టును కాపీ చేయండి',
+                'प्रोजेक्ट कॉपी करें',
+              ),
+            ),
             onPressed: () async {
               await Clipboard.setData(
                 ClipboardData(
@@ -898,7 +1010,11 @@ class _HomeState extends State<Home> {
               if (mounted) {
                 toast(
                   context,
-                  ui('Project copied.', 'ప్రాజెక్టును కాపీ చేశాం.'),
+                  ui(
+                    'Project copied.',
+                    'ప్రాజెక్టును కాపీ చేశాం.',
+                    'प्रोजेक्ट कॉपी हो गया।',
+                  ),
                 );
               }
             },
@@ -947,7 +1063,7 @@ class _HomeState extends State<Home> {
           if (tab == 2)
             TextButton(
               onPressed: widget.logout,
-              child: Text(ui('Sign out', 'సైన్ అవుట్')),
+              child: Text(ui('Sign out', 'సైన్ అవుట్', 'साइन आउट करें')),
             ),
           if (tab == 0)
             DropdownButtonHideUnderline(
@@ -1095,8 +1211,11 @@ class _LessonState extends State<Lesson> {
   String result = '';
   bool busy = false;
   double qty = 20, price = 90;
-  String local(String english, String telugu) =>
-      c.lang == 'te' ? telugu : english;
+  String local(String english, String telugu, String hindi) => c.lang == "hi"
+      ? hindi
+      : c.lang == 'te'
+      ? telugu
+      : english;
   String t(String s) =>
       s.split('|')[c.lang == 'hi'
           ? 1
@@ -1113,7 +1232,14 @@ class _LessonState extends State<Lesson> {
 
   Future<void> model(String action, String input) async {
     if (input.trim().isEmpty) {
-      toast(context, local('Write something first.', 'ముందుగా ఏదైనా రాయండి.'));
+      toast(
+        context,
+        local(
+          'Write something first.',
+          'ముందుగా ఏదైనా రాయండి.',
+          'पहले कुछ लिखें।',
+        ),
+      );
       return;
     }
     setState(() {
@@ -1133,15 +1259,18 @@ class _LessonState extends State<Lesson> {
           ? local(
               'Monthly limit reached. Check Premium or try next month.',
               'ఈ నెల పరిమితి పూర్తయింది. ప్రీమియం చూడండి లేదా వచ్చే నెలలో మళ్లీ ప్రయత్నించండి.',
+              'इस महीने की सीमा पूरी हो गई है। प्रीमियम देखें या अगले महीने फिर कोशिश करें।',
             )
           : e is FormatException
           ? local(
               'Try a different, safe learning question.',
               'నేర్చుకోవడానికి అనువైన మరో ప్రశ్న అడగండి.',
+              'सीखने से जुड़ा कोई दूसरा सुरक्षित सवाल पूछें।',
             )
           : local(
               'Could not connect. Your work is still here.',
               'కనెక్షన్ కుదరలేదు. మీరు రాసింది ఇక్కడే ఉంది.',
+              'संपर्क नहीं हो सका। आपका काम यहीं है।',
             );
     } finally {
       if (mounted) setState(() => busy = false);
@@ -1155,7 +1284,11 @@ class _LessonState extends State<Lesson> {
       context: context,
       builder: (ctx) => SimpleDialog(
         title: Text(
-          local('Report AI content', 'ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి'),
+          local(
+            'Report AI content',
+            'ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి',
+            'एआई सामग्री की रिपोर्ट करें',
+          ),
         ),
         children: [
           Padding(
@@ -1164,6 +1297,7 @@ class _LessonState extends State<Lesson> {
               local(
                 'Select a reason to send this excerpt to SkillSprout for review. It may include personal details.\n\n$excerpt',
                 'కింది భాగాన్ని సమీక్ష కోసం స్కిల్‌స్ప్రౌట్‌కు పంపడానికి కారణం ఎంచుకోండి. ఇందులో వ్యక్తిగత వివరాలు ఉండవచ్చు.\n\n$excerpt',
+                'नीचे दिया गया अंश जाँच के लिए स्किलस्प्राउट को भेजने का कारण चुनें। इसमें निजी जानकारी हो सकती है।\n\n$excerpt',
               ),
             ),
           ),
@@ -1185,12 +1319,19 @@ class _LessonState extends State<Lesson> {
                         'Privacy concern': 'గోప్యతకు సంబంధించిన సమస్య',
                         'Other': 'ఇతర కారణం',
                       }[label]!
+                    : c.lang == 'hi'
+                    ? const {
+                        'Unsafe or offensive': 'असुरक्षित या आपत्तिजनक',
+                        'Incorrect or misleading': 'गलत या भ्रामक',
+                        'Privacy concern': 'गोपनीयता की चिंता',
+                        'Other': 'अन्य',
+                      }[label]!
                     : label,
               ),
             ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(local('Cancel', 'రద్దు చేయండి')),
+            child: Text(local('Cancel', 'రద్దు చేయండి', 'रद्द करें')),
           ),
         ],
       ),
@@ -1205,6 +1346,7 @@ class _LessonState extends State<Lesson> {
           local(
             'Report sent to SkillSprout.',
             'మీ ఫిర్యాదు స్కిల్‌స్ప్రౌట్‌కు పంపాం.',
+            'रिपोर्ट स्किलस्प्राउट को भेज दी गई है।',
           ),
         );
       }
@@ -1215,6 +1357,7 @@ class _LessonState extends State<Lesson> {
           local(
             'Could not send your report. Please retry.',
             'ఫిర్యాదు పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
+            'रिपोर्ट नहीं भेज सके। फिर कोशिश करें।',
           ),
         );
       }
@@ -1244,6 +1387,7 @@ class _LessonState extends State<Lesson> {
           local(
             'Could not save. Try again.',
             'సేవ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
+            'सहेज नहीं सके। फिर कोशिश करें।',
           ),
         );
       }
@@ -1260,6 +1404,7 @@ class _LessonState extends State<Lesson> {
             tooltip: local(
               'Report AI content',
               'ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి',
+              'एआई सामग्री की रिपोर्ट करें',
             ),
             onPressed: busy ? null : report,
             icon: const Icon(Icons.flag_outlined),
@@ -1388,12 +1533,16 @@ class _LessonState extends State<Lesson> {
         ],
         if (endpoint.isNotEmpty) ...[
           box([
-            title(local('Ask Sprout', 'స్ప్రౌట్‌ని అడగండి'), 20),
+            title(
+              local('Ask Sprout', 'స్ప్రౌట్‌ని అడగండి', 'स्प्राउट से पूछें'),
+              20,
+            ),
             gap(),
             body(
               local(
                 'Only what you submit for tutoring or feedback goes to Sarvam. Avoid personal details.',
                 'సహాయం కోసం మీరు పంపే ప్రశ్న లేదా జవాబుతో పాటు సంబంధిత పాఠ్యాంశం మాత్రమే సర్వమ్‌కు వెళ్తుంది. వ్యక్తిగత వివరాలు రాయొద్దు.',
+                'आपका सवाल या जवाब और उससे जुड़ा पाठ ही मदद या सुझाव के लिए सर्वम को भेजा जाता है। निजी जानकारी न दें।',
               ),
             ),
             gap(),
@@ -1404,6 +1553,7 @@ class _LessonState extends State<Lesson> {
                 hintText: local(
                   'Ask about this lesson',
                   'ఈ పాఠం గురించి మీ ప్రశ్న రాయండి',
+                  'इस पाठ के बारे में अपना सवाल लिखें',
                 ),
               ),
             ),
@@ -1414,7 +1564,9 @@ class _LessonState extends State<Lesson> {
                       'tutor',
                       '${row[0]}: ${row[1]}\n${question.text}',
                     ),
-              child: Text(local('Ask tutor', 'గురువును అడగండి')),
+              child: Text(
+                local('Ask tutor', 'గురువును అడగండి', 'शिक्षक से पूछें'),
+              ),
             ),
             if (note.text.isNotEmpty || choice == row[6])
               TextButton(
@@ -1429,12 +1581,17 @@ class _LessonState extends State<Lesson> {
                             local(
                               'Add your answer first.',
                               'ముందుగా మీ జవాబు రాయండి.',
+                              'पहले अपना जवाब लिखें।',
                             ),
                           );
                         }
                       },
                 child: Text(
-                  local('Review my draft', 'నా ముసాయిదాను సమీక్షించండి'),
+                  local(
+                    'Review my draft',
+                    'నా ముసాయిదాను సమీక్షించండి',
+                    'मेरे मसौदे की समीक्षा करें',
+                  ),
                 ),
               ),
             if (busy) const LinearProgressIndicator(),
@@ -1443,7 +1600,11 @@ class _LessonState extends State<Lesson> {
               onPressed: busy ? null : report,
               icon: const Icon(Icons.flag_outlined),
               label: Text(
-                local('Report AI content', 'ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి'),
+                local(
+                  'Report AI content',
+                  'ఏఐ కంటెంట్‌పై ఫిర్యాదు చేయండి',
+                  'एआई सामग्री की रिपोर्ट करें',
+                ),
               ),
             ),
           ], color: mint),

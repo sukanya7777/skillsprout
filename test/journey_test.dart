@@ -48,6 +48,13 @@ void main() {
             'en': 'Start lesson 1',
           }[l]!,
         );
+        if (l == 'hi' && endpoint.isNotEmpty) {
+          expect(find.text('स्प्राउट से पूछें'), findsOneWidget);
+          expect(find.text('शिक्षक से पूछें'), findsOneWidget);
+          await tap('एआई सामग्री की रिपोर्ट करें');
+          expect(find.text('गोपनीयता की चिंता'), findsOneWidget);
+          await tap('रद्द करें');
+        }
         if (l == 'te' && endpoint.isNotEmpty) {
           for (final label in [
             'స్ప్రౌట్‌ని అడగండి',
@@ -73,6 +80,26 @@ void main() {
         );
         await t.pageBack();
         await t.pumpAndSettle();
+        if (l == 'hi') {
+          await tap(endpoint.isEmpty ? 'खोजें' : 'बनाएँ');
+          if (endpoint.isNotEmpty) {
+            expect(find.text('आप क्या सीखना चाहते हैं?'), findsOneWidget);
+            expect(find.text('मेरा कोर्स बनाएँ • हिन्दी'), findsOneWidget);
+            await tap('अपना लक्ष्य बोलें');
+            expect(find.text('रिकॉर्डिंग शुरू करें'), findsOneWidget);
+            await tap('रद्द करें');
+          } else {
+            expect(find.text('प्रोजेक्ट चुनें'), findsOneWidget);
+          }
+          await tap('बगीचा');
+          expect(find.text('मेरे हुनर का बगीचा'), findsOneWidget);
+          expect(find.text('पहला बीज बोएँ'), findsOneWidget);
+          expect(find.text('गोपनीयता नीति'), findsOneWidget);
+          await tap('गोपनीयता और स्थानीय डेटा');
+          expect(find.text('सारी प्रगति मिटाएँ'), findsOneWidget);
+          await tap('बंद करें');
+          await tap('सीखें');
+        }
         if (l == 'te') {
           await tap(endpoint.isEmpty ? 'అన్వేషించండి' : 'సృష్టించండి');
           if (endpoint.isNotEmpty) {

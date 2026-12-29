@@ -21,15 +21,21 @@ Future<void> clearAccount(
 }
 
 class Policies extends StatelessWidget {
-  final bool telugu;
-  const Policies({super.key, this.delete, this.telugu = false});
+  final int languageIndex;
+  const Policies({super.key, this.delete, this.languageIndex = 0});
   final Future<void> Function()? delete;
   @override
   Widget build(BuildContext context) => Wrap(
     alignment: WrapAlignment.center,
     children: [
       for (final entry
-          in (telugu
+          in (languageIndex == 1
+                  ? const {
+                      'privacy': 'गोपनीयता नीति',
+                      'terms': 'नियम और शर्तें',
+                      'delete-account': 'खाता हटाएँ',
+                    }
+                  : languageIndex == 2
                   ? const {
                       'privacy': 'గోప్యతా విధానం',
                       'terms': 'నిబంధనలు, షరతులు',
