@@ -293,10 +293,11 @@ class _HomeState extends State<Home> {
 
   Course? translating;
   bool transcribing = false;
+  String ui(String en, String te) => lang == 2 ? te : en;
   Future<void> speak() async {
     final audio = await showDialog<Uint8List>(
       context: context,
-      builder: (_) => const VoiceGoal(),
+      builder: (_) => VoiceGoal(telugu: lang == 2),
     );
     if (audio == null || !mounted) return;
     setState(() => transcribing = true);
@@ -309,14 +310,26 @@ class _HomeState extends State<Home> {
         throw Exception();
       }
       setState(() => goal.text = text);
-      toast(context, 'Check the transcript before generating your course.');
+      toast(
+        context,
+        ui(
+          'Check the transcript before generating your course.',
+          'కోర్సు రూపొందించే ముందు మీ మాటలు సరిగ్గా రికార్డయ్యాయో చూడండి.',
+        ),
+      );
     } catch (e) {
       if (mounted) {
         toast(
           context,
           e is MonthlyLimit
-              ? 'Monthly voice limit reached. Type your goal instead.'
-              : 'Could not transcribe. Try a shorter recording or type your goal.',
+              ? ui(
+                  'Monthly voice limit reached. Type your goal instead.',
+                  'ఈ నెల వాయిస్ పరిమితి పూర్తయింది. మీ లక్ష్యాన్ని టైప్ చేయండి.',
+                )
+              : ui(
+                  'Could not transcribe. Try a shorter recording or type your goal.',
+                  'మాటలను వచనంగా మార్చలేకపోయాం. తక్కువ సమయం మాట్లాడండి లేదా టైప్ చేయండి.',
+                ),
         );
       }
     } finally {
@@ -367,7 +380,13 @@ class _HomeState extends State<Home> {
 
   Future<void> create() async {
     if (goal.text.trim().isEmpty) {
-      toast(context, 'Enter a topic to practise.');
+      toast(
+        context,
+        ui(
+          'Enter a topic to practise.',
+          'మీరు నేర్చుకోవాలనుకున్న విషయం రాయండి.',
+        ),
+      );
       return;
     }
     setState(() => busy = true);
@@ -394,16 +413,31 @@ class _HomeState extends State<Home> {
         toast(
           context,
           e is MonthlyLimit
-              ? 'Monthly limit reached. Check Premium or try next month.'
+              ? ui(
+                  'Monthly limit reached. Check Premium or try next month.',
+                  'ఈ నెల పరిమితి పూర్తయింది. ప్రీమియం చూడండి లేదా వచ్చే నెలలో మళ్లీ ప్రయత్నించండి.',
+                )
               : e is FormatException
-              ? 'Choose a safe learning topic.'
+              ? ui(
+                  'Choose a safe learning topic.',
+                  'నేర్చుకోవడానికి అనువైన విషయం ఎంచుకోండి.',
+                )
               : e is ServiceFailure
-              ? e.message
+              ? ui(e.message, "కోర్సు అభ్యర్థన విఫలమైంది (${e.status}).")
               : e is TimeoutException
-              ? 'Course request timed out after 125 seconds.'
+              ? ui(
+                  'Course request timed out after 125 seconds.',
+                  'కోర్సు కోసం 125 సెకన్లు వేచి చూశాం. మళ్లీ ప్రయత్నించండి.',
+                )
               : e is http.ClientException
-              ? 'Could not reach the course service.'
-              : 'Could not open or save this course.',
+              ? ui(
+                  'Could not reach the course service.',
+                  'కోర్సు సేవకు కనెక్ట్ కాలేకపోయాం.',
+                )
+              : ui(
+                  'Could not open or save this course.',
+                  'ఈ కోర్సును తెరవడం లేదా సేవ్ చేయడం కుదరలేదు.',
+                ),
         );
       }
     } finally {
@@ -436,7 +470,7 @@ class _HomeState extends State<Home> {
                           'BUSINESS  /  HYDERABAD|व्यवसाय  /  हैदराबाद|వ్యాపారం  /  హైదరాబాద్',
                         )
                       : c.name == studio
-                      ? 'PHOTOGRAPHY  /  JAIPUR'
+                      ? ui('PHOTOGRAPHY  /  JAIPUR', 'ఫొటోగ్రఫీ / జైపూర్')
                       : 'AI COURSE  /  ${langs[c.lang]}',
                 ),
               ),
@@ -558,19 +592,25 @@ class _HomeState extends State<Home> {
 
   static const studio = 'Phone photography';
   Widget library() => page([
-    title('Pick a project', 32),
+    title(ui('Pick a project', 'ప్రాజెక్టును ఎంచుకోండి'), 32),
     gap(),
     body(
-      'Seven short challenges. One project you can keep. These courses work without a Sarvam connection.',
+      ui(
+        'Seven short challenges. One project you can keep. These courses work without a Sarvam connection.',
+        'ఏడు చిన్న సవాళ్లతో ఒక ప్రాజెక్టు పూర్తి చేయండి. ఈ కోర్సులకు సర్వమ్ కనెక్షన్ అవసరం లేదు.',
+      ),
     ),
     gap(),
     box([
-      label('PHOTOGRAPHY  /  JAIPUR'),
+      label(ui('PHOTOGRAPHY  /  JAIPUR', 'ఫొటోగ్రఫీ / జైపూర్')),
       gap(),
-      title(studio, 25),
+      title(ui(studio, "ఫోన్‌తో ఫొటోగ్రఫీ"), 25),
       gap(),
       body(
-        'Turn a sunny window and a sheet of paper into a jewellery studio. Build a shot list for a local maker. • English',
+        ui(
+          'Turn a sunny window and a sheet of paper into a jewellery studio. Build a shot list for a local maker. • English',
+          'కిటికీ వెలుతురు, కాగితం సహాయంతో నగల ఫొటోలు తీయండి. స్థానిక కళాకారుడి కోసం తీయాల్సిన ఫొటోల జాబితా తయారు చేయండి. • ఆంగ్లం',
+        ),
       ),
       gap(),
       FilledButton(
@@ -592,7 +632,9 @@ class _HomeState extends State<Home> {
                 }
               },
         child: Text(
-          courses.any((c) => c.name == studio) ? 'View course' : 'Add to Learn',
+          courses.any((c) => c.name == studio)
+              ? ui('View course', 'కోర్సు చూడండి')
+              : ui('Add to Learn', 'నా పాఠాలకు జోడించండి'),
         ),
       ),
     ], color: mint),
@@ -601,20 +643,26 @@ class _HomeState extends State<Home> {
       title(starter.name, 24),
       gap(),
       body(
-        'Plan a lunch service for an office in Madhapur. • English, हिन्दी, తెలుగు',
+        ui(
+          'Plan a lunch service for an office in Madhapur. • English, हिन्दी, తెలుగు',
+          'మాదాపూర్‌లోని ఆఫీసుకు భోజన సేవను ప్లాన్ చేయండి. • ఆంగ్లం, హిందీ, తెలుగు',
+        ),
       ),
       gap(),
       OutlinedButton(
         onPressed: () => open(starter, notes.length % 7),
-        child: const Text('Open challenge'),
+        child: Text(ui('Open challenge', 'సవాలు ప్రారంభించండి')),
       ),
     ]),
   ]);
   Widget createPage() => page([
-    title('What will you grow?', 32),
+    title(ui('What will you grow?', 'మీరు ఏం నేర్చుకోవాలనుకుంటున్నారు?'), 32),
     gap(),
     body(
-      'Pick a goal. Sarvam will turn it into seven small lessons with a project you build along the way.',
+      ui(
+        'Pick a goal. Sarvam will turn it into seven small lessons with a project you build along the way.',
+        'మీ లక్ష్యాన్ని ఎంచుకోండి. సర్వమ్ దాన్ని ఏడు చిన్న పాఠాలుగా రూపొందిస్తుంది. ఒక్కో పాఠంతో మీ ప్రాజెక్టును పూర్తి చేయండి.',
+      ),
     ),
     gap(),
     TextField(
@@ -623,20 +671,31 @@ class _HomeState extends State<Home> {
       enabled: !busy && !transcribing,
       maxLength: 200,
       maxLines: 3,
-      decoration: const InputDecoration(
-        hintText: 'I want to photograph my handmade jewellery with my phone…',
+      decoration: InputDecoration(
+        hintText: ui(
+          'I want to photograph my handmade jewellery with my phone…',
+          'నేను తయారు చేసిన నగలను ఫోన్‌తో ఫొటో తీయడం నేర్చుకోవాలి…',
+        ),
       ),
     ),
     if (kIsWeb || android)
       OutlinedButton.icon(
         onPressed: busy || transcribing ? null : speak,
         icon: const Icon(Icons.mic_none),
-        label: Text(transcribing ? 'Transcribing…' : 'Speak your goal'),
+        label: Text(
+          transcribing
+              ? ui('Transcribing…', 'మాటలను వచనంగా మారుస్తున్నాం…')
+              : ui('Speak your goal', 'మీ లక్ష్యాన్ని చెప్పండి'),
+        ),
       ),
     Wrap(
       spacing: 6,
       children: [
-        for (final s in ['Make a kolam', 'Price a kurta', 'Pitch my startup'])
+        for (final s in [
+          ui('Make a kolam', 'ముగ్గు వేయడం'),
+          ui('Price a kurta', 'కుర్తాకు ధర నిర్ణయించడం'),
+          ui('Pitch my startup', 'నా స్టార్టప్‌ను పరిచయం చేయడం'),
+        ])
           ActionChip(
             label: Text(s),
             onPressed: busy || transcribing
@@ -649,7 +708,9 @@ class _HomeState extends State<Home> {
     DropdownButtonFormField<String>(
       key: ValueKey('lesson-language-$language'),
       initialValue: language,
-      decoration: const InputDecoration(labelText: 'Lesson language'),
+      decoration: InputDecoration(
+        labelText: ui('Lesson language', 'పాఠాల భాష'),
+      ),
       items: [
         for (final e in langs.entries)
           DropdownMenuItem(value: e.key, child: Text(e.value)),
@@ -661,39 +722,61 @@ class _HomeState extends State<Home> {
     gap(),
     DropdownButtonFormField<String>(
       initialValue: level,
-      decoration: const InputDecoration(labelText: 'Experience'),
+      decoration: InputDecoration(labelText: ui('Experience', 'అనుభవం')),
       items: [
         for (final s in ['Beginner', 'Intermediate', 'Advanced'])
-          DropdownMenuItem(value: s, child: Text(s)),
+          DropdownMenuItem(
+            value: s,
+            child: Text(
+              ui(
+                s,
+                const {
+                  'Beginner': 'ప్రారంభ స్థాయి',
+                  'Intermediate': 'మధ్యస్థ స్థాయి',
+                  'Advanced': 'ఉన్నత స్థాయి',
+                }[s]!,
+              ),
+            ),
+          ),
       ],
       onChanged: busy ? null : (v) => level = v!,
     ),
     gap(),
     ...[
       body(
-        'Your topic and level go to Sarvam. Leave out personal information. AI lessons can contain mistakes.',
+        ui(
+          'Your topic and level go to Sarvam. Leave out personal information. AI lessons can contain mistakes.',
+          'మీరు ఎంచుకున్న విషయం, అనుభవ స్థాయి సర్వమ్‌కు వెళ్తాయి. వ్యక్తిగత వివరాలు రాయొద్దు. ఏఐ పాఠాల్లో తప్పులు ఉండవచ్చు.',
+        ),
       ),
       gap(),
       FilledButton(
         onPressed: busy || transcribing ? null : create,
         child: Text(
           busy
-              ? 'Growing your course…'
-              : 'Generate my course in ${langs[language]}',
+              ? ui('Growing your course…', 'మీ కోర్సును రూపొందిస్తున్నాం…')
+              : ui(
+                  'Generate my course in ${langs[language]}',
+                  'కోర్సు రూపొందించండి • ${langs[language]}',
+                ),
         ),
       ),
       if (busy) const LinearProgressIndicator(),
     ],
   ]);
   Widget garden() => page([
-    title('My skill garden', 32),
+    title(ui('My skill garden', 'నా నైపుణ్యాల తోట'), 32),
     gap(),
     body(
-      'Every completed assignment grows your project. Your work stays on this device.',
+      ui(
+        'Every completed assignment grows your project. Your work stays on this device.',
+        'మీరు పూర్తి చేసే ప్రతి పనితో మీ ప్రాజెక్టు ముందుకు సాగుతుంది. మీ పని ఈ పరికరంలోనే ఉంటుంది.',
+      ),
     ),
     gap(),
     if (!busy)
       Policies(
+        telugu: lang == 2,
         delete: () async {
           await clearAccount(
             prefs,
@@ -705,34 +788,46 @@ class _HomeState extends State<Home> {
           if (!mounted) return;
           toast(
             context,
-            'SkillSprout account deleted on this device. Server reports removed.',
+            ui(
+              'SkillSprout account deleted on this device. Server reports removed.',
+              'ఈ పరికరంలో స్కిల్‌స్ప్రౌట్ ఖాతా తొలగించాం. సర్వర్‌లోని ఫిర్యాదులు తొలగించాం.',
+            ),
           );
           widget.logout();
         },
       )
     else
-      const Text('Account actions will be available after course creation.'),
+      Text(
+        ui(
+          'Account actions will be available after course creation.',
+          'కోర్సు రూపొందించిన తర్వాత ఖాతా ఎంపికలు అందుబాటులో ఉంటాయి.',
+        ),
+      ),
     TextButton.icon(
       icon: const Icon(Icons.privacy_tip_outlined),
-      label: const Text('Privacy & local data'),
+      label: Text(ui('Privacy & local data', 'గోప్యత, పరికరంలోని డేటా')),
       onPressed: () async {
         final erase = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Privacy & local data'),
+            title: Text(ui('Privacy & local data', 'గోప్యత, పరికరంలోని డేటా')),
             content: SingleChildScrollView(
               child: Text(
-                'SkillSprout saves courses, language and answers on this device. Copy project puts text on your clipboard. Google sign-in is required. Local progress is separate for each Google account. ${endpoint.isEmpty ? 'This edition has no connected AI service.' : 'AI requests send lesson text, goals, questions or drafts to our server and Sarvam. Avoid personal details.'} See the Privacy Policy for support. Erasing deletes all saved work here permanently.',
+                lang == 2
+                    ? 'మీ కోర్సులు, భాష, జవాబులు ఈ పరికరంలోనే ఉంటాయి. ప్రాజెక్టును కాపీ చేస్తే వచనం క్లిప్‌బోర్డ్‌లోకి వెళ్తుంది. గూగుల్‌తో సైన్ ఇన్ చేయాలి. ప్రతి ఖాతా పురోగతి వేరు. ${endpoint.isEmpty ? "ఈ వెర్షన్‌లో ఏఐ సేవ లేదు." : "ఏఐ సేవ కోసం పాఠాలు, లక్ష్యాలు, ప్రశ్నలు లేదా ముసాయిదాలు మా సర్వర్‌కు, సర్వమ్‌కు వెళ్తాయి. వ్యక్తిగత వివరాలు ఇవ్వొద్దు."} సహాయం కోసం గోప్యతా విధానం చూడండి. తొలగిస్తే ఇక్కడ సేవ్ చేసిన పని అంతా శాశ్వతంగా పోతుంది.'
+                    : 'SkillSprout saves courses, language and answers on this device. Copy project puts text on your clipboard. Google sign-in is required. Local progress is separate for each Google account. ${endpoint.isEmpty ? 'This edition has no connected AI service.' : 'AI requests send lesson text, goals, questions or drafts to our server and Sarvam. Avoid personal details.'} See the Privacy Policy for support. Erasing deletes all saved work here permanently.',
               ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Close'),
+                child: Text(ui('Close', 'మూసివేయండి')),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Erase all progress'),
+                child: Text(
+                  ui('Erase all progress', 'పురోగతి అంతా తొలగించండి'),
+                ),
               ),
             ],
           ),
@@ -758,22 +853,27 @@ class _HomeState extends State<Home> {
               color: green,
             ),
             const SizedBox(width: 12),
-            Expanded(child: title(c.name, 21)),
+            Expanded(
+              child: title(
+                c.name == studio ? ui(studio, "ఫోన్‌తో ఫొటోగ్రఫీ") : c.name,
+                21,
+              ),
+            ),
           ],
         ),
         gap(),
         label(
           '${c.notes.length} / 7   •   ${c.notes.isEmpty
-              ? "SEED"
+              ? ui("SEED", "విత్తనం")
               : c.notes.length == 7
-              ? "IN BLOOM"
-              : "GROWING"}',
+              ? ui("IN BLOOM", "వికసించింది")
+              : ui("GROWING", "పెరుగుతోంది")}',
         ),
         gap(),
         if (c.notes.isEmpty)
           FilledButton(
             onPressed: () => open(c, 0),
-            child: const Text('Plant your first seed'),
+            child: Text(ui('Plant your first seed', 'మొదటి విత్తనం నాటండి')),
           ),
         for (int i = 0; i < c.notes.length; i++) ...[
           title(c.rows[i][0], 17),
@@ -784,7 +884,7 @@ class _HomeState extends State<Home> {
         if (c.notes.isNotEmpty)
           OutlinedButton.icon(
             icon: const Icon(Icons.copy),
-            label: const Text('Copy project'),
+            label: Text(ui('Copy project', 'ప్రాజెక్టును కాపీ చేయండి')),
             onPressed: () async {
               await Clipboard.setData(
                 ClipboardData(
@@ -795,7 +895,12 @@ class _HomeState extends State<Home> {
                   ].join('\n\n'),
                 ),
               );
-              if (mounted) toast(context, 'Project copied.');
+              if (mounted) {
+                toast(
+                  context,
+                  ui('Project copied.', 'ప్రాజెక్టును కాపీ చేశాం.'),
+                );
+              }
             },
           ),
       ], color: mint),
@@ -840,7 +945,10 @@ class _HomeState extends State<Home> {
               ),
             ),
           if (tab == 2)
-            TextButton(onPressed: widget.logout, child: const Text("Sign out")),
+            TextButton(
+              onPressed: widget.logout,
+              child: Text(ui('Sign out', 'సైన్ అవుట్')),
+            ),
           if (tab == 0)
             DropdownButtonHideUnderline(
               child: DropdownButton<int>(

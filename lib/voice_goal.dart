@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:record/record.dart';
 
 class VoiceGoal extends StatefulWidget {
-  const VoiceGoal({super.key});
+  final bool telugu;
+  const VoiceGoal({super.key, this.telugu = false});
   @override
   State<VoiceGoal> createState() => _VoiceGoalState();
 }
@@ -79,7 +80,10 @@ class _VoiceGoalState extends State<VoiceGoal> with WidgetsBindingObserver {
       if (mounted) {
         setState(() {
           pending = false;
-          message = 'Check microphone access or type your goal instead.';
+          message = ui(
+            'Check microphone access or type your goal instead.',
+            'మైక్ అనుమతి చూడండి లేదా మీ లక్ష్యాన్ని టైప్ చేయండి.',
+          );
         });
       }
     }
@@ -103,7 +107,10 @@ class _VoiceGoalState extends State<VoiceGoal> with WidgetsBindingObserver {
       pending = false;
       if (failed || bytes.length < 8000) {
         bytes.clear();
-        message = 'Recording too short or interrupted. Try again.';
+        message = ui(
+          'Recording too short or interrupted. Try again.',
+          'రికార్డింగ్ చాలా చిన్నది లేదా మధ్యలో ఆగిపోయింది. మళ్లీ ప్రయత్నించండి.',
+        );
       }
     });
   }
@@ -119,15 +126,23 @@ class _VoiceGoalState extends State<VoiceGoal> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  String ui(String en, String te) => widget.telugu ? te : en;
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(recording ? 'Listening • $remaining s' : 'Speak your goal'),
+    title: Text(
+      recording
+          ? ui('Listening • $remaining s', 'వింటున్నాం • $remaining సె.')
+          : ui('Speak your goal', 'మీ లక్ష్యాన్ని చెప్పండి'),
+    ),
     scrollable: true,
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'Record up to 15 seconds. Transcribe sends the recording to SkillSprout and Sarvam for speech recognition. Leave out personal details. You can edit the text before creating a course.',
+        Text(
+          ui(
+            'Record up to 15 seconds. Transcribe sends the recording to SkillSprout and Sarvam for speech recognition. Leave out personal details. You can edit the text before creating a course.',
+            '15 సెకన్ల వరకు రికార్డ్ చేయండి. వచనంగా మార్చడానికి రికార్డింగ్‌ను స్కిల్‌స్ప్రౌట్‌కు, సర్వమ్‌కు పంపుతాం. వ్యక్తిగత వివరాలు చెప్పొద్దు. కోర్సు రూపొందించే ముందు వచనాన్ని సవరించవచ్చు.',
+          ),
         ),
         if (message != null) Text(message!),
         const SizedBox(height: 16),
@@ -139,10 +154,10 @@ class _VoiceGoalState extends State<VoiceGoal> with WidgetsBindingObserver {
             icon: Icon(recording ? Icons.stop : Icons.mic),
             label: Text(
               recording
-                  ? 'Stop recording'
+                  ? ui('Stop recording', 'రికార్డింగ్ ఆపండి')
                   : bytes.isEmpty
-                  ? 'Start recording'
-                  : 'Record again',
+                  ? ui('Start recording', 'రికార్డింగ్ ప్రారంభించండి')
+                  : ui('Record again', 'మళ్లీ రికార్డ్ చేయండి'),
             ),
           ),
       ],
@@ -150,12 +165,12 @@ class _VoiceGoalState extends State<VoiceGoal> with WidgetsBindingObserver {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(ui('Cancel', 'రద్దు చేయండి')),
       ),
       if (!pending && !recording && bytes.isNotEmpty)
         FilledButton(
           onPressed: () => Navigator.pop(context, bytes.takeBytes()),
-          child: const Text('Transcribe'),
+          child: Text(ui('Transcribe', 'వచనంగా మార్చండి')),
         ),
     ],
   );

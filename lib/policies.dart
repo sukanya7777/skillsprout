@@ -21,17 +21,26 @@ Future<void> clearAccount(
 }
 
 class Policies extends StatelessWidget {
-  const Policies({super.key, this.delete});
+  final bool telugu;
+  const Policies({super.key, this.delete, this.telugu = false});
   final Future<void> Function()? delete;
   @override
   Widget build(BuildContext context) => Wrap(
     alignment: WrapAlignment.center,
     children: [
-      for (final entry in const {
-        'privacy': 'Privacy Policy',
-        'terms': 'Terms and Conditions',
-        'delete-account': 'Delete account',
-      }.entries)
+      for (final entry
+          in (telugu
+                  ? const {
+                      'privacy': 'గోప్యతా విధానం',
+                      'terms': 'నిబంధనలు, షరతులు',
+                      'delete-account': 'ఖాతా తొలగించండి',
+                    }
+                  : const {
+                      'privacy': 'Privacy Policy',
+                      'terms': 'Terms and Conditions',
+                      'delete-account': 'Delete account',
+                    })
+              .entries)
         TextButton(
           onPressed: () => Navigator.push(
             context,

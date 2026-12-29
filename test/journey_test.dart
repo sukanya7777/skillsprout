@@ -73,6 +73,28 @@ void main() {
         );
         await t.pageBack();
         await t.pumpAndSettle();
+        if (l == 'te') {
+          await tap(endpoint.isEmpty ? 'అన్వేషించండి' : 'సృష్టించండి');
+          if (endpoint.isNotEmpty) {
+            expect(
+              find.text('మీరు ఏం నేర్చుకోవాలనుకుంటున్నారు?'),
+              findsOneWidget,
+            );
+            expect(find.text('కోర్సు రూపొందించండి • తెలుగు'), findsOneWidget);
+            await tap('మీ లక్ష్యాన్ని చెప్పండి');
+            expect(find.text('రికార్డింగ్ ప్రారంభించండి'), findsOneWidget);
+            await tap('రద్దు చేయండి');
+          } else {
+            expect(find.text('ప్రాజెక్టును ఎంచుకోండి'), findsOneWidget);
+          }
+          await tap('తోట');
+          expect(find.text('నా నైపుణ్యాల తోట'), findsOneWidget);
+          expect(find.text('మొదటి విత్తనం నాటండి'), findsOneWidget);
+          await tap('గోప్యత, పరికరంలోని డేటా');
+          expect(find.text('పురోగతి అంతా తొలగించండి'), findsOneWidget);
+          await tap('మూసివేయండి');
+          await tap('నేర్చుకోండి');
+        }
       }
 
       final rows = jsonDecode(
