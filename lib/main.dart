@@ -226,7 +226,13 @@ class _HomeState extends State<Home> {
   final courses = <Course>[];
   final goal = TextEditingController();
   int tab = 0, lang = 0;
-  String language = 'en', level = 'Beginner';
+  String? chosenLanguage;
+  String level = 'Beginner';
+  String get language =>
+      chosenLanguage ??
+      (RegExp(r'[ఀ-౿]').hasMatch(goal.text)
+          ? 'te'
+          : langs.keys.elementAt(lang));
   bool ready = false, busy = false;
   String tr(String s) => s.split('|')[lang];
   Course get starter => Course(
@@ -288,7 +294,7 @@ class _HomeState extends State<Home> {
       if (text is! String || text.trim().isEmpty || text.length > 200) {
         throw Exception();
       }
-      goal.text = text;
+      setState(() => goal.text = text);
       toast(context, 'Check the transcript before generating your course.');
     } catch (e) {
       if (mounted) {
@@ -353,14 +359,15 @@ class _HomeState extends State<Home> {
     setState(() => busy = true);
     try {
       final topic = goal.text.trim();
+      final selected = language;
       final lessons = await ask(
         'course',
         'Level: $level. Goal: $topic',
-        language,
+        selected,
       );
       if (lessons is! List || lessons.length != 7) throw Exception();
       if (!mounted) return;
-      courses.insert(0, Course(topic, language, lessons, {}));
+      courses.insert(0, Course(topic, selected, lessons, {}));
       await save();
       if (mounted) {
         setState(() {
@@ -592,6 +599,7 @@ class _HomeState extends State<Home> {
     gap(),
     TextField(
       controller: goal,
+      onChanged: (_) => setState(() {}),
       enabled: !busy && !transcribing,
       maxLength: 200,
       maxLines: 3,
@@ -611,19 +619,24 @@ class _HomeState extends State<Home> {
         for (final s in ['Make a kolam', 'Price a kurta', 'Pitch my startup'])
           ActionChip(
             label: Text(s),
-            onPressed: busy || transcribing ? null : () => goal.text = s,
+            onPressed: busy || transcribing
+                ? null
+                : () => setState(() => goal.text = s),
           ),
       ],
     ),
     gap(),
     DropdownButtonFormField<String>(
+      key: ValueKey('lesson-language-$language'),
       initialValue: language,
       decoration: const InputDecoration(labelText: 'Lesson language'),
       items: [
         for (final e in langs.entries)
           DropdownMenuItem(value: e.key, child: Text(e.value)),
       ],
-      onChanged: busy ? null : (v) => language = v!,
+      onChanged: busy || transcribing
+          ? null
+          : (v) => setState(() => chosenLanguage = v),
     ),
     gap(),
     DropdownButtonFormField<String>(
@@ -643,7 +656,11 @@ class _HomeState extends State<Home> {
       gap(),
       FilledButton(
         onPressed: busy || transcribing ? null : create,
-        child: Text(busy ? 'Growing your course…' : 'Generate my course'),
+        child: Text(
+          busy
+              ? 'Growing your course…'
+              : 'Generate my course in ${langs[language]}',
+        ),
       ),
       if (busy) const LinearProgressIndicator(),
     ],

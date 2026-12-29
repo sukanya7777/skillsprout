@@ -77,9 +77,16 @@ void main() {
             await tap('Cancel');
             await t.enterText(
               find.byType(TextField).first,
+              'నాకు ఫోటోగ్రఫీ నేర్చుకోవాలని ఉంది',
+            );
+            await t.pumpAndSettle();
+            expect(find.text('Generate my course in తెలుగు'), findsOneWidget);
+            await t.enterText(
+              find.byType(TextField).first,
               'Phone photography',
             );
-            await tap('Generate my course');
+            await t.pumpAndSettle();
+            await tap('Generate my course in English');
             expect(find.text('Find the light'), findsWidgets);
           }
           const notes = [
