@@ -25,12 +25,21 @@ jobs:
           sudo mkdir -p "$certdir"
           sudo openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=cherugonditech.site -addext 'subjectAltName=DNS:cherugonditech.site,DNS:app.cherugonditech.site,DNS:api.cherugonditech.site' -keyout "$certdir/privkey.pem" -out "$certdir/fullchain.pem" 2>/dev/null
           cd deploy
+          # Isolate the test from listeners already using the runner's ports.
+          cat >compose.override.yaml <<'YAML'
+          services:
+            nginx:
+              ports: !override
+                - "127.0.0.1::443"
+          YAML
           docker compose up -d --build --wait
           docker compose exec -T nginx nginx -t
           for host in cherugonditech.site app.cherugonditech.site api.cherugonditech.site; do
             echo "127.0.0.1 $host" | sudo tee -a /etc/hosts
           done
           export CURL_CA_BUNDLE="$certdir/fullchain.pem"
+          export VERIFY_TLS_PORT="$(docker compose port nginx 443 | cut -d: -f2)"
+          test -n "$VERIFY_TLS_PORT"
           bash verify.sh
           docker compose exec -T api node --input-type=module <<'JS'
           import {reserve} from './budget.mjs'
