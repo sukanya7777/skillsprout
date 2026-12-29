@@ -28,11 +28,80 @@ class _GateState extends State<SignInGate> {
   final google = GoogleSignIn.instance;
   StreamSubscription<GoogleSignInAuthenticationEvent>? events;
   Timer? expiry;
+  bool reviewEnabled = false, showLogin = false;
+  final reviewEmail = TextEditingController(),
+      reviewPassword = TextEditingController();
+  Future<Map> reviewRequest(Map<String, String> data) async {
+    final r = await http
+        .post(
+          Uri.parse('$endpoint/api/session'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(data),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (r.statusCode != 200) throw Exception();
+    return jsonDecode(r.body) as Map;
+  }
+
+  Future<void> checkReview() async {
+    if (kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.android ||
+        !endpoint.startsWith('https://')) {
+      return;
+    }
+    try {
+      final status = await reviewRequest({'action': 'review-status'});
+      if (mounted) setState(() => reviewEnabled = status['enabled'] == true);
+    } catch (_) {
+      if (mounted) setState(() => reviewEnabled = false);
+    }
+  }
+
+  Future<void> loginReview() async {
+    if (!accepted || busy || !reviewEnabled) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final result = reviewRequest({
+        'action': 'review-login',
+        'email': reviewEmail.text.trim(),
+        'password': reviewPassword.text,
+      });
+      reviewPassword.clear();
+      final token = (await result)['token'] as String;
+      if (!token.startsWith('review_')) throw Exception();
+      if (!mounted) return;
+      reviewEmail.clear();
+      await verify(token);
+    } catch (_) {
+      fail();
+    }
+  }
+
+  Future<void> revoke(String token) async {
+    try {
+      await http
+          .post(
+            Uri.parse('$endpoint/api/session'),
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Content-Type': 'application/json',
+              'X-Review-Logout': '1',
+            },
+            body: '{}',
+          )
+          .timeout(const Duration(seconds: 8));
+    } catch (_) {}
+  }
+
   String? user, error;
   bool ready = false, busy = false, accepted = false;
   @override
   void initState() {
     super.initState();
+    checkReview();
     init();
   }
 
@@ -106,6 +175,10 @@ class _GateState extends State<SignInGate> {
   }
 
   void logout() {
+    final old = _token;
+    if (old != null && old.startsWith('review_')) unawaited(revoke(old));
+    showLogin = false;
+    checkReview();
     expiry?.cancel();
     Navigator.of(context).popUntil((route) => route.isFirst);
     setState(() {
@@ -113,12 +186,16 @@ class _GateState extends State<SignInGate> {
       accepted = false;
       _token = null;
     });
-    google.signOut().catchError((_) {});
+    if (old?.startsWith('review_') != true && ready) {
+      google.signOut().catchError((_) {});
+    }
   }
 
   @override
   void dispose() {
     expiry?.cancel();
+    reviewEmail.dispose();
+    reviewPassword.dispose();
     events?.cancel();
     _token = null;
     super.dispose();
@@ -177,6 +254,48 @@ class _GateState extends State<SignInGate> {
                     },
                     child: const Text('Sign in with Google'),
                   ),
+                if (accepted && reviewEnabled && !busy) ...[
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        showLogin = !showLogin;
+                        error = null;
+                      });
+                      reviewPassword.clear();
+                    },
+                    child: Text(
+                      showLogin ? 'Close reviewer sign-in' : 'Reviewer sign-in',
+                    ),
+                  ),
+                  if (showLogin) ...[
+                    const Text(
+                      'Use the temporary SkillSprout password, never your Google password.',
+                    ),
+                    TextField(
+                      controller: reviewEmail,
+                      keyboardType: TextInputType.emailAddress,
+                      autocorrect: false,
+                      decoration: const InputDecoration(
+                        labelText: 'Reviewer email',
+                      ),
+                    ),
+                    TextField(
+                      controller: reviewPassword,
+                      obscureText: true,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      onSubmitted: (_) => loginReview(),
+                      decoration: const InputDecoration(
+                        labelText: 'Temporary password',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: loginReview,
+                      child: const Text('Sign in with email'),
+                    ),
+                  ],
+                ],
                 if (error != null) Text(error!, textAlign: TextAlign.center),
                 if (!ready &&
                     error != null &&

@@ -1,6 +1,6 @@
 # SkillSprout · Google Play release review
 
-Prepared for the Google-only Android release. This is a draft for the developer to verify against the final installed bundle. No Play Console changes or uploads are included.
+Prepared for the Android release. This is a draft for the developer to verify against the final installed bundle. No Play Console changes or uploads are included.
 
 ## English listing
 
@@ -12,7 +12,7 @@ Prepared for the Google-only Android release. This is a draft for the developer 
 
 **Full description**
 
-What would you charge for a box of homemade lunch in Hyderabad? Pick your first customer, build a menu and see how your price changes the day’s earnings.
+What would you like to learn? Write your first Python program, plan a product shoot with your phone or choose a skill of your own.
 
 SkillSprout turns everyday decisions into seven short challenges. Try an answer, learn from the explanation and add your own idea to a project. Open Garden to review your progress and copy your finished plan.
 
@@ -20,7 +20,7 @@ Explore the tiffin project in English, Hindi or Telugu. With a working internet 
 
 For adults aged 18 and over. Google sign-in is required. Progress stays on this device. AI features have usage limits and can make mistakes.
 
-**Category**  Education · Free · No ads or purchases in the current app.
+**Category**  Education · Free with optional Premium subscriptions on Android.
 
 **Support**  teamintuition77@gmail.com
 

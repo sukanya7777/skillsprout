@@ -62,3 +62,26 @@ test('screening blocks unsafe, unknown and unavailable decisions',async()=>{
  await assert.rejects(check('Maybe'))
  await assert.rejects(screen('test',async()=>new Response('',{status:503})))
 })
+
+test('explicit terms are rejected locally, including normalized and mixed-script input',async()=>{
+ const offline=async()=>{throw Error('Unexpected network call')}
+ for(const phrase of ['Explain ＳＨＩＴ','f\u200buck','चूतिया','లంజ','translate madarchod'])await assert.rejects(screen(phrase,offline),/Blocked/)
+})
+test('safe phrases go to a strict multilingual classifier without substring false positives',async()=>{
+ for(const text of ['Study classic literature in Scunthorpe','తెలుగులో పైథాన్ నేర్పండి'])await screen(text,async(_,options)=>{
+  const {messages}=JSON.parse(options.body)
+  assert.match(messages[0].content,/mild profanity/)
+  assert.match(messages[0].content,/No exceptions for lessons/)
+  assert.equal(messages[1].content,text.normalize('NFKC'))
+  return Response.json({choices:[{message:{content:'ALLOW'}}]})
+ })
+})
+
+test('moderation requires a complete, unambiguous decision',async()=>{
+ for(const [content,finish_reason,expected] of [['ALLOW','length',/truncated/],['','stop',/empty/],['ALLOW or BLOCK','stop',/unexpected format/],['BLOCK','stop',/^Error: Blocked$/],['ALLOW','content_filter',/incomplete/]]){
+  await assert.rejects(screen('sample',async(_,options)=>{
+   assert.equal(JSON.parse(options.body).reasoning_effort,null)
+   return Response.json({choices:[{finish_reason,message:{content}}]})
+  }),expected)
+ }
+})

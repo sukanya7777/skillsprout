@@ -13,7 +13,7 @@ jobs:
           node-version: 22
       - run: npm ci --prefix api --ignore-scripts
       - run: node store/pages.mjs --check
-      - run: node --test api/server.test.mjs infra/template.test.mjs
+      - run: node --test api/*.test.mjs infra/template.test.mjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,6 +25,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - run: flutter test --dart-define=API=https://example.invalid test/journey_test.dart
       - run: flutter build web --no-web-resources-cdn
       - uses: actions/upload-artifact@v4
         with:

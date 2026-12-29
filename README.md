@@ -1,42 +1,46 @@
-# 🌱 SkillSprout
+# SkillSprout · Learn any skill, one project at a time
 
-Operated by Cherugondi Technologies Private Limited.
+[Try SkillSprout](https://app.cherugonditech.site/) · [Watch the 60-second demo](https://github.com/sukanya7777/skillsprout/blob/main/docs/SkillSprout-60s.mp4) · [Read the completed shoot plan](docs/shoot-plan.txt)
 
-**Learn by doing, one Indian story at a time.**
+“I want to learn photography” is a good New Year’s resolution. “Tomorrow I’ll take three clear photos of a maker’s bangles using my phone and a window” gives you somewhere to start.
 
-You run a lunch counter in Madhapur, Hyderabad. A nearby office needs 40 tiffins by noon. Your kitchen can make 25. What do you promise the customer?
+SkillSprout helps adults turn a goal into seven short lessons in a language they choose. Each lesson asks for a decision, explains the answer and invites the learner to make something. By the end, their own work forms a project they can copy and use.
 
-SkillSprout turns decisions like this into short lessons and a project you can keep. Built for the **Learn a New Skill** track of the Sarvam hackathon.
+Built for the **Learn a New Skill** track of the Sarvam hackathon by Cherugondi Technologies Private Limited.
+
+## Watch a minute of learning
+
+| Time | What happens |
+| --- | --- |
+| 0–15 s | A learner asks for Python. Sarvam generates a roadmap. The first challenge uses a purchase at a Delhi market to explain variables. |
+| 15–24 s | The same starter challenge appears in Telugu, Hindi and English. |
+| 24–60 s | A learner tries direct flash, discovers why a curtain works better, then completes a seven-part photography plan for a Jaipur jewellery maker. |
+
+The film combines a course creation recording with captures from the Flutter practice flow. The three-language starter and photography project use authored lessons. The music is instrumental. [Download the MP4](https://raw.githubusercontent.com/sukanya7777/skillsprout/main/docs/SkillSprout-60s.mp4).
 
 <p align="center">
-  <img src="docs/learn.png" width="310" alt="SkillSprout roadmap for Hyderabad Tiffin Co.">
-  <img src="docs/lesson.png" width="310" alt="Choose a customer and add an answer to your project">
+<img src="docs/te.png" width="30%" alt="Telugu lesson about choosing a first customer">
+<img src="docs/hi.png" width="30%" alt="The same customer challenge in Hindi">
+<img src="docs/en.png" width="30%" alt="The English version of the customer challenge">
 </p>
 
-[Open the live app](https://sukanya7777.github.io/skillsprout/) · [Privacy](https://sukanya7777.github.io/skillsprout/privacy.html)
+## Try your own goal
 
-The earlier public practice build includes 14 lessons. Choose **Explore → Add to Learn** for an English product photography project set in Jaipur. Work through lighting, framing, scale and colour, then copy a shot list from Garden. Choose **Garden → Privacy & local data** to erase progress.
+1. Sign in with Google. Open **Create**, choose your language and level, and enter a goal. Try “Help me make a family budget in a spreadsheet.”
+2. Generate your course and start the first lesson. Try a different option if your first answer misses the mark.
+3. Ask Sprout a question, write a project note and request feedback on the draft. Choose **Save & finish**.
+4. Complete all seven lessons. Open **Garden** and select **Copy project** to take your work with you.
 
-## Try the starter course
+Progress stays on this device, separated by account. Copy your project before clearing app data. The standalone practice test uses **Explore** in place of **Create**.
 
-1. Pick English, हिन्दी or తెలుగు on the Learn tab.
-2. Start **Hyderabad Tiffin Co.** Choose your first customer, plan a two-dish menu, calculate costs, set a price, negotiate a bulk order and test demand.
-3. In lesson seven, change the number of boxes and their price to see the day's result after costs. The figures are fictional.
-4. Open Garden to revisit your work and copy your seven answers as a business plan.
+## Where Sarvam fits
 
-The previous public practice release requires no account. The next build requires Google sign-in. Progress and drafts you finish are stored on this device. Clearing app or browser data removes them.
+- **Sarvam-105B** turns the goal, experience level and lesson language into seven structured challenges. The server checks the lesson count, answer options and correct indices.
+- **Ask Sprout** sends the current lesson and a question for contextual tutoring. **Review my draft** sends the assignment and learner’s draft for specific feedback.
+- **Bulbul v3** reads lesson text aloud on supported Android language configurations. Course generation offers English and 22 Indian languages. Speech and interface translation cover a smaller set.
+- The Node API authenticates requests, screens content and keeps the Sarvam key off the device. Avoid putting personal information in learning prompts.
 
-## Sarvam mode
-
-| Feature | How it works |
-| --- | --- |
-| Create | Enter a goal, level and lesson language. Sarvam 105B drafts seven lessons. The server checks the response structure before returning it. |
-| Ask Sprout | Ask a question about the current lesson or request feedback on a draft. |
-| Listen | Bulbul v3 reads a lesson and question on Android for supported languages. |
-
-The custom course menu offers English and 22 Indian languages. Availability and quality vary. The bundled course has three language versions. Some navigation and feedback text remains in English. Generated content can contain errors. Live responses require a valid server key and have not been verified in this build.
-
-## Google-only sign-in
+## Run locally
 
 Use the same Google Cloud project for the Web application client and the Android client for `in.skillsprout.app`. Register the installed build’s signing SHA-1, including a separate Play signing registration when applicable. Add the exact browser origin to the Web client, including `http://127.0.0.1:3210` for local development. Use the Web client ID as the audience on both platforms. No client secret is required.
 
@@ -51,37 +55,24 @@ node --env-file=.env api/server.mjs
 
 Open http://127.0.0.1:3210. The backend verifies Google ID tokens at /api/session and on each AI request. The token stays in memory and expiry requires sign-in again. Garden includes sign-out. Data stays local per Google subject. Older anonymous work is not assigned to an account.
 
-### Privacy and limits
+## Verify the journey
 
-The API sends the submitted topic, lesson text, questions or drafts to Sarvam as needed. Keep private data out of prompts. Keep the key on the server. The server is a local demo with a shared 60-request hourly limit per process. Add per-user quotas and spending controls before exposing it publicly.
-
-## Development
-
-| Path | Purpose |
-| --- | --- |
-| lib/main.dart | Flutter screens, progress, project export and API calls |
-| assets/tiffin.json | Seven authored scenarios with English, Hindi and Telugu text |
-| android/ | Android application and audio bridge |
-| web/ | Web entry point and install metadata |
-| api/ | Node service and mocked Sarvam tests |
-| test/ | Flutter interaction tests |
+Run from the repository root after installing dependencies.
 
 ```sh
 flutter analyze
 flutter test
-node --test api/server.test.mjs infra/template.test.mjs
+flutter test --dart-define=API=https://example.invalid test/journey_test.dart
+node --test api/*.test.mjs infra/template.test.mjs
+node store/pages.mjs --check
 ```
 
-## EC2 deployment settings
+The [journey test](test/journey_test.dart) starts at the learner home screen. It checks language changes, retrying a challenge, seven saved notes, clipboard output and completion after reopening. The second run uses a mock HTTP client for course creation, tutoring and feedback. Neither run signs in to Google or spends Sarvam credits.
 
-Run the Node service behind HTTPS on loopback. Set GOOGLE_WEB_CLIENT_ID, WEB_ORIGIN (the exact website origin) and SARVAM_API_KEY on the server. In Actions set only GOOGLE_WEB_CLIENT_ID and SKILLSPROUT_API (public HTTPS origin without a trailing slash) as variables. The earlier anonymous Lambda deployment is disabled. The publish and release workflows require both variables. CI builds without them remain locked.
+For a live check, sign in on a fresh device, generate a new course, request a tutor reply and feedback, and compare the exported project with the seven notes. On Android, check narration and test purchases separately with a Play license tester.
 
-## Android
+## Deployment
 
-The workflow produces unsigned artifacts for local signing. Keep signing materials outside the checkout. The practice build uses application ID `in.skillsprout.app` and version 0.2.0 (2). Increment the build number before another Play upload. A connected AI edition needs content safety and in-app reporting review before Play submission.
+The Flutter client lives in `lib/`, the Node service in `api/` and the PostgreSQL and Nginx configuration in `deploy/`. Configure the HTTPS origin with `WEB_ORIGIN`. The Android package is `in.skillsprout.app`. Set the GitHub Actions variables `GOOGLE_WEB_CLIENT_ID`, `SKILLSPROUT_API` and store the Android public SDK key as the Actions secret `REVENUECAT_GOOGLE_API_KEY` for manual release builds.
 
-## Google Play preparation
-
-See the [store listing, Data safety worksheet and review steps](store/README.md). The Google-only build is intended for adults 18+. Open the policy pages before sign-in or in Garden. Garden → Delete account removes server reports and this account’s work on the current device, then signs out. It cannot remove copies on other devices. After editing assets/legal.json run `node store/pages.mjs` to regenerate the public pages.
-
-AI requests pass through Sarvam safety checks. Lesson reports go to a private server directory. Set REPORT_DIR to persistent storage outside the public site and review the operations section before launch.
+Keep server credentials, billing secrets, reviewer configuration and signing keys outside Git. Android Premium uses Google Play and RevenueCat. See [deployment settings](deploy/compose.yaml), [privacy](https://app.cherugonditech.site/privacy.html) and the [Play release worksheet](store/README.md). After editing `assets/legal.json`, regenerate the policy pages with `node store/pages.mjs`.

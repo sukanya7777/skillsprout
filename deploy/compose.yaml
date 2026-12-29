@@ -22,6 +22,12 @@ services:
       db:
         condition: service_healthy
     environment:
+      RC_SERVER_KEY: ${RC_SERVER_KEY:-}
+      BILLING_ID_SECRET: ${BILLING_ID_SECRET:-}
+      RC_TESTER_HASH: ${RC_TESTER_HASH:-}
+      REVIEWER_HASH: ${REVIEWER_HASH:-}
+      RC_ALLOW_SANDBOX: ${RC_ALLOW_SANDBOX:-}
+      RC_PRODUCTION: ${RC_PRODUCTION:-}
       PGHOST: db
       PGUSER: sprout
       PGPASSWORD: ${DB_PASSWORD:?}

@@ -1,3 +1,4 @@
+import 'premium.dart';
 import 'policies.dart';
 import 'dart:convert';
 import 'sign_in.dart';
@@ -63,6 +64,7 @@ Future<dynamic> ask(String mode, String text, String lang) async {
         body: jsonEncode({'text': text, 'lang': lang}),
       )
       .timeout(const Duration(seconds: 92));
+  if (r.statusCode == 402) throw MonthlyLimit();
   if (r.statusCode == 422) throw const FormatException('Safety check');
   if (r.statusCode != 200) throw Exception('Service unavailable');
   return jsonDecode(utf8.decode(r.bodyBytes))['value'];
@@ -263,7 +265,9 @@ class _HomeState extends State<Home> {
       if (mounted) {
         toast(
           context,
-          e is FormatException
+          e is MonthlyLimit
+              ? 'Monthly limit reached. Check Premium or try next month.'
+              : e is FormatException
               ? 'Choose a safe learning topic.'
               : 'Course unavailable. Try again later.',
         );
@@ -629,6 +633,15 @@ class _HomeState extends State<Home> {
           ),
         ),
         actions: [
+          if (android)
+            IconButton(
+              tooltip: 'Premium',
+              icon: const Icon(Icons.workspace_premium_rounded),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PremiumPage()),
+              ),
+            ),
           if (tab == 2)
             TextButton(onPressed: widget.logout, child: const Text("Sign out")),
           if (tab == 0)
@@ -809,7 +822,9 @@ class _LessonState extends State<Lesson> {
         result = reply;
       }
     } catch (e) {
-      result = e is FormatException
+      result = e is MonthlyLimit
+          ? 'Monthly limit reached. Check Premium or try next month.'
+          : e is FormatException
           ? 'Try a different, safe learning question.'
           : 'Could not connect. Your work is still here.';
     } finally {

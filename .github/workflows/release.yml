@@ -18,14 +18,16 @@ jobs:
           flutter-version: '3.35.7'
           cache: true
       - name: Require Google and API settings
-        run: test -n "$CLIENT_ID" && [[ "$API" == https://* ]]
+        run: test -n "$RC_KEY" && test -n "$CLIENT_ID" && [[ "$API" == https://* ]]
         env:
+          RC_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
           CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           API: ${{ vars.SKILLSPROUT_API }}
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build appbundle --release --dart-define="API=$API" --dart-define="GOOGLE_WEB_CLIENT_ID=$CLIENT_ID"
+      - run: flutter build appbundle --release --dart-define="REVENUECAT_GOOGLE_API_KEY=$RC_KEY" --dart-define="API=$API" --dart-define="GOOGLE_WEB_CLIENT_ID=$CLIENT_ID"
         env:
+          RC_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
           CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           API: ${{ vars.SKILLSPROUT_API }}
       - run: python3 store/check_bundle.py build/app/outputs/bundle/release/app-release.aab
@@ -34,8 +36,9 @@ jobs:
           name: unsigned-aab
           path: build/app/outputs/bundle/release/*.aab
           if-no-files-found: error
-      - run: flutter build apk --release --dart-define="API=$API" --dart-define="GOOGLE_WEB_CLIENT_ID=$CLIENT_ID"
+      - run: flutter build apk --release --dart-define="REVENUECAT_GOOGLE_API_KEY=$RC_KEY" --dart-define="API=$API" --dart-define="GOOGLE_WEB_CLIENT_ID=$CLIENT_ID"
         env:
+          RC_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
           CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           API: ${{ vars.SKILLSPROUT_API }}
       - uses: actions/upload-artifact@v4
